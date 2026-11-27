@@ -309,6 +309,68 @@ figcaption{font-size:8.8pt;color:var(--soft);margin-top:1.5mm;text-align:center}
   single risk level in a Ugandan commercial store. That combination is the gap I am closing.”</em></p>
 </div>
 
+<h4>3.4 Why this case study — Savannah Commodities</h4>
+<p>
+  The proposal named <b>MUZARDI</b> (Mukono Zonal Agricultural Research and Development Institute)
+  as the intended case study, because it is a research institute whose store conditions could be
+  recorded and compared. When the fieldwork was arranged, the confirmed host became
+  <b>Savannah Commodities Grain Processing Plant, Lwanyonyi, Mukono</b>. The selection criteria did
+  not change — the site did. The reasons for choosing it are practical and methodological:
+</p>
+<ol>
+  <li>
+    <b>It is a real grain store, not a laboratory.</b> The prototype has to work where maize is
+    actually stored, handled and moved. Testing in a working store will give the results ecological
+    validity: the dust, door openings, weather and human activity are the real ones.
+  </li>
+  <li>
+    <b>Maize is stored in stacks of sacks.</b> The project's unit of analysis is the <b>stack</b>,
+    not the room. A site organised in sack stacks lets the gas sensor sit inside the grain and lets
+    the trial compare one stack against store air — exactly the comparison the differential rule
+    needs.
+  </li>
+  <li>
+    <b>It is in the same district and agro-ecological setting as the proposal.</b> Lwanyonyi is in
+    Mukono, the district the proposal already focused on. The temperature, humidity and storage
+    practices are therefore representative of the original problem, not a different climate.
+  </li>
+  <li>
+    <b>It is reachable from UCU.</b> A 90-day trial is not one visit. Installation, baseline
+    recording, calibration checks, fault-finding and maintenance all require repeated trips.
+    Proximity keeps those visits feasible within a student timetable and budget.
+  </li>
+  <li>
+    <b>The host supports the trial.</b> Savannah Commodities provides <b>site access and grain in
+    kind</b> (documented in the project README). A field trial also needs a host who will keep the
+    node installed and the stacks reasonably undisturbed for the duration — without that, the
+    readings describe a store that no longer exists.
+  </li>
+  <li>
+    <b>There are real users and a real economic stake.</b> Store staff are the people the app is
+    designed for, so their workflow can be observed and their feedback used. A grain processing
+    plant also loses money when grain spoils, which gives management a reason to act on an early
+    warning rather than treat the system as a demonstration.
+  </li>
+</ol>
+<p>
+  <b>Be honest about the trade-off:</b> this is a <b>purposive, single-site case study</b>, not a
+  random sample. The findings will not be statistically generalisable to every Ugandan store. That
+  is appropriate for design-and-evaluate engineering research: the claim is a working prototype and
+  a transferable design, tested in one real commercial store over 90 days spanning two harvest
+  windows. The design — per-stack sensing, reference subtraction, persistence and a single risk
+  level — is what is meant to transfer, not the specific readings.
+</p>
+
+<div class="say">
+  <span class="tag">Say this if asked “why this store?”</span>
+  <p><em>“The proposal proposed MUZARDI; the confirmed host is Savannah Commodities in Lwanyonyi,
+  still in Mukono. I chose it because it is a real commercial grain store with sack stacks, it is
+  close enough for repeated visits during a 90-day trial, and the management agreed to provide site
+  access and grain. That lets me test the system where the loss actually happens, not on a lab
+  bench. It is a purposive single-site case study, so my claim is a working prototype and a
+  transferable design, not a statistical survey.”</em></p>
+</div>
+
 <h3>4. The solution, explained simply</h3>
 
 <h4>4.1 Three sensors, one ESP32</h4>
@@ -726,6 +788,59 @@ figcaption{font-size:8.8pt;color:var(--soft);margin-top:1.5mm;text-align:center}
   fan, receive the maize, and run the 90-day trial across two harvest windows.
 </p>
 
+<h4>7.9 The technology stack at a glance</h4>
+<table>
+  <tr><th style="width:19%">Layer</th><th style="width:34%">Technology</th><th>What it does in this project</th></tr>
+  <tr><td><b>Gas sensing</b></td><td>2 × MQ-135 (analogue MOS sensors)</td><td>One in the stack, one in store air; both report raw ADC counts</td></tr>
+  <tr><td><b>Temperature / humidity</b></td><td>SHT31 (I²C, factory-calibrated)</td><td>Store-air temperature and relative humidity for the risk rules</td></tr>
+  <tr><td><b>Edge node</b></td><td>ESP32 with the ESP32 Arduino core (C++)</td><td>Reads, averages and smooths the sensors; runs the fan rule; sends JSON</td></tr>
+  <tr><td><b>Edge services</b></td><td>Wi-Fi, HTTPClient, Wire (I²C), Preferences (NVS)</td><td>Wi-Fi uplink, sensor bus, and settings/baselines that survive power cuts</td></tr>
+  <tr><td><b>Actuation</b></td><td>Relay module + extraction fan</td><td>Local temperature control; relay output tested, fan not yet installed</td></tr>
+  <tr><td><b>Backend</b></td><td>Node.js + Express 4 — 27 REST endpoints</td><td>Login, ingest, differential engine, alerts, history, store/stack management</td></tr>
+  <tr><td><b>Authentication</b></td><td>bcryptjs + JSON Web Tokens (JWT)</td><td>Hashed passwords and signed login sessions with role-based access</td></tr>
+  <tr><td><b>Database</b></td><td>MySQL / MariaDB on port 3307, <code>mysql2</code> driver</td><td>10 tables, four migrations (v1 → v4), baselines and per-sensor readings</td></tr>
+  <tr><td><b>Mobile app</b></td><td>Expo SDK 58, React Native 0.88, Expo Router</td><td>Dashboard, History and Profile tabs on Android and iOS</td></tr>
+  <tr><td><b>App services</b></td><td><code>expo-secure-store</code>, vector icons, linear gradient</td><td>Secure JWT storage and the app's visual theme</td></tr>
+  <tr><td><b>Tooling</b></td><td>Node.js 26, Python setup tool, Git, headless Edge</td><td>Build/flash/configure the node, version control, PDF rendering</td></tr>
+  <tr><td><b>Testing</b></td><td>Node.js smoke-test suite</td><td>21 API and integration checks, re-run after every backend change</td></tr>
+</table>
+
+<h4>7.10 What is working, and what is still pending</h4>
+<p>
+  This is the honest status line to use in the presentation. The build is complete; the site
+  dependencies are not.
+</p>
+<table>
+  <tr><th style="width:52%">Working now</th><th>State</th></tr>
+  <tr><td>ESP32 firmware reads 2 × MQ-135 + SHT31, averages and smooths the readings</td><td><span class="pill ok">DONE</span></td></tr>
+  <tr><td>Wi-Fi JSON uplink to the backend</td><td><span class="pill ok">DONE</span></td></tr>
+  <tr><td>Local fan rule with hysteresis (28 °C on / 26 °C off) and relay output</td><td><span class="pill ok">LOGIC DONE</span></td></tr>
+  <tr><td>Backend: authentication, per-sensor ingest, differential engine, alerts, history — 27 endpoints</td><td><span class="pill ok">DONE</span></td></tr>
+  <tr><td>Database: 10 tables, 4 migrations, per-sensor baselines, raw-count units</td><td><span class="pill ok">DONE</span></td></tr>
+  <tr><td>Mobile app: 3 tabs, real accounts, live dashboard, charts, alert confirm / false alarm, store and stack CRUD</td><td><span class="pill ok">DONE</span></td></tr>
+  <tr><td>API and integration test suite</td><td><span class="pill ok">21/21 PASSING</span></td></tr>
+  <tr><td>Poster, build report and this presentation guide</td><td><span class="pill ok">READY</span></td></tr>
+</table>
+<table>
+  <tr><th style="width:52%">Still pending</th><th>State</th></tr>
+  <tr><td>Extraction fan installed in the store</td><td><span class="pill wait">NOT FITTED</span></td></tr>
+  <tr><td>Maize delivered to the store</td><td><span class="pill wait">NOT YET</span></td></tr>
+  <tr><td>90-day field trial across two harvest windows</td><td><span class="pill wait">WAITING ON GRAIN</span></td></tr>
+  <tr><td>Field results (the current chart uses test/simulated readings)</td><td><span class="pill wait">PENDING TRIAL</span></td></tr>
+  <tr><td>NDIR CO₂ instrument for validation</td><td><span class="pill info">PLANNED</span></td></tr>
+  <tr><td>Additional stack gas sensors (one wired today; app and database already support more)</td><td><span class="pill info">PENDING HARDWARE</span></td></tr>
+  <tr><td>GSM fallback and SMS escalation for HIGH alerts</td><td><span class="pill info">PLANNED</span></td></tr>
+  <tr><td>Luganda / Swahili interface</td><td><span class="pill info">PLANNED</span></td></tr>
+  <tr><td>App lint / typecheck clean-up (internal quality, no runtime effect)</td><td><span class="pill info">IN PROGRESS</span></td></tr>
+</table>
+<div class="say">
+  <span class="tag">Say this if asked “what is finished?”</span>
+  <p><em>“The prototype is finished and testable now: the firmware, backend, database and app are
+  working, and the API suite passes 21 out of 21. What is pending is site work — the extraction fan,
+  the maize delivery and the 90-day trial. The field results, the NDIR validation and the GSM/SMS
+  upgrades come after that.”</em></p>
+</div>
+
 <h3>8. Presenting the prototype — demo script</h3>
 <p>
   A demo is a story, not a tour of buttons. Show the chain in the same order the data travels:
@@ -939,9 +1054,21 @@ I am happy to take questions.”</em></p></div>
   <div class="q">“Why does the poster say Savannah Commodities while the proposal says MUZARDI?”</div>
   <div class="a"><p>
     The proposal framed the case study around MUZARDI; the deployment site was later confirmed with
-    Savannah Commodities in Lwanyonyi, Mukono. Both are in the same district and face the same
-    storage problem. If asked, state the confirmed site plainly and focus on the problem, not the
-    name on the letterhead.
+    Savannah Commodities in Lwanyonyi, Mukono. The criteria stayed the same: a real store with
+    sack-stored maize, in the same district and climate, reachable for repeated visits, and willing
+    to host the trial and supply grain in kind. Both sites face the same storage problem. If asked,
+    state the confirmed site plainly and point to section 3.4 for the reasons.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“Why was Savannah Commodities chosen as the case study?”</div>
+  <div class="a"><p>
+    It is a real commercial grain store with maize in sack stacks, it is in Mukono — the district the
+    proposal already targeted — and it is close enough to UCU for the repeated visits a 90-day trial
+    needs. The host provides site access and grain in kind, and its staff are the real users of the
+    app. It is a purposive single-site case study: the claim is a working prototype and a
+    transferable design, not a statistical survey.
   </p></div>
 </div>
 
@@ -969,6 +1096,7 @@ I am happy to take questions.”</em></p></div>
   <h4>THE CHEAT SHEET</h4>
   <table>
     <tr><td>Project</td><td><b>IoT early warning for maize storage losses</b> — Savannah Commodities, Mukono</td></tr>
+    <tr><td>Why this site</td><td>Real grain store · sack stacks · same Mukono climate · reachable from UCU · host provides site + grain in kind · purposive single-site case study</td></tr>
     <tr><td>Sensors on the node</td><td><b>2 × MQ-135 + 1 × SHT31 = 3</b> (stack gas · reference gas · temp/RH)</td></tr>
     <tr><td>ESP32 role</td><td><b>Edge computer</b> — reads, averages, runs the fan rule, sends JSON over Wi-Fi</td></tr>
     <tr><td>Gas rule</td><td><b>D = (G<sub>s</sub>/G<sub>s0</sub>) − (G<sub>r</sub>/G<sub>r0</sub>)</b>, persistence N = 3</td></tr>
