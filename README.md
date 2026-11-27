@@ -305,7 +305,7 @@ See [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md) for:
 
 | Deliverable | File | Status |
 |---|---|---|
-| **Poster (A0 portrait)** | `POSTER.md` | Ready for design → print |
+| **Poster (A0 landscape)** | `POSTER.md` | Ready for design → print |
 | **Systematic Review manuscript** | `SYSTEMATIC_REVIEW.md` | PRISMA review of 34 IoT grain storage studies (2015–2024), target: *Computers and Electronics in Agriculture* |
 
 ---

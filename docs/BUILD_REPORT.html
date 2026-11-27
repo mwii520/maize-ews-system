@@ -96,6 +96,12 @@ td.c{text-align:center}
 .box ul{margin-left:5mm}
 .box li{font-size:9.3pt}
 
+/* Figures --------------------------------------------------------- */
+figure{margin:0 0 5mm;page-break-inside:avoid}
+figure img{width:100%;border:1px solid var(--line);border-radius:5px;display:block}
+figcaption{font-size:8.8pt;color:var(--soft);margin-top:1.5mm;text-align:center}
+.figrow{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+
 /* Footer note -------------------------------------------------- */
 .sign{margin-top:8mm;padding-top:4mm;border-top:2px solid var(--green);
   display:flex;justify-content:space-between;font-size:8.6pt;color:var(--soft)}
@@ -119,16 +125,16 @@ td.c{text-align:center}
 <h3>1. Summary</h3>
 <p>
   The maize early-warning system is a full three-layer prototype: an <b>ESP32 sensor node</b> that
-  reads two MQ-135 stack gas sensors plus one MQ-135 reference sensor and an SHT3x temperature /
+  reads one MQ-135 stack gas sensor plus one MQ-135 reference sensor and an SHT3x temperature /
   humidity sensor; a <b>Node.js + MySQL backend</b> that authenticates users, stores every reading and
   decides risk using a <i>differential gas rule</i>; and an <b>Expo (React Native) mobile app</b> with
   Dashboard, History and Profile screens.
 </p>
 <p>
   This report records the state of the system after the current build session: the backend was
-  corrected so the app no longer shows blank readings, a fourth sensor was added so both stacks are
-  evaluated, the automated test suite was re-run (<b>21 / 21 passing</b>), and the A0 research poster
-  was produced as a print-ready PDF.
+  corrected so the app no longer shows blank readings, the sensor list was aligned to the real
+  hardware (<b>2 × MQ-135 + SHT31</b>), the automated test suite was re-run (<b>21 / 21 passing</b>),
+  and the A0 research poster was produced as a print-ready PDF.
 </p>
 
 <div class="note">
@@ -142,12 +148,17 @@ td.c{text-align:center}
 </div>
 
 <h3>2. What exists now</h3>
+<figure>
+  <img src="design_diagram.png" alt="System design: three sensors feeding the ESP32, then backend, database and mobile app">
+  <figcaption>Figure 1 — System design. Two MQ-135 sensors (stack + reference) and one SHT31 each send
+  their readings to the ESP32 node, which uploads them over Wi-Fi to the backend, database and app.</figcaption>
+</figure>
 <table>
   <tr><th style="width:22%">Layer</th><th style="width:34%">Technology</th><th style="width:30%">What it does</th><th style="width:14%">State</th></tr>
   <tr>
     <td><b>Sensor node</b><br><code>firmware/maize_ews_node/</code></td>
     <td>ESP32 (Arduino core, 711 lines, no external libraries)</td>
-    <td>SHT3x over I2C, 3 × MQ-135 on ADC1, local fan rule, Wi-Fi uplink, serial console</td>
+    <td>SHT31 over I2C, 2 × MQ-135 on ADC1 (stack + reference), local fan rule, Wi-Fi uplink, serial console</td>
     <td><span class="pill ok">DONE</span></td>
   </tr>
   <tr>
@@ -200,9 +211,10 @@ td.c{text-align:center}
   </p>
 </div>
 <p>
-  One MQ-135 watches <b>store air</b> (the reference / control sensor); the others watch individual
-  stacks. Subtracting the reference cancels weather, door openings and human breathing, leaving only
-  what a particular stack is doing:
+  One MQ-135 watches <b>the stack</b>, the other watches <b>store air</b> (the reference / control
+  sensor). Both send their readings to the same ESP32, which forwards them to the backend where the
+  subtraction happens. Subtracting the reference cancels weather, door openings and human breathing,
+  leaving only what that stack is doing:
 </p>
 <pre>D[i] = (Gs[i] / Gs0[i]) − (Gr / Gr0)          Gs = stack reading, Gr = reference reading
                                                 Gs0, Gr0 = clean-air baselines
@@ -225,21 +237,27 @@ Alert only when the condition holds for N = 3 consecutive readings (persistence)
 
 <h3>4. What was done in this session</h3>
 <h4>4.1 Poster (new deliverable)</h4>
+<figure>
+  <img src="poster_preview.png" alt="A0 poster preview">
+  <figcaption>Figure 2 — The A0 poster (<code>docs/poster.pdf</code>), nine numbered sections in three
+  columns plus a conclusions strip.</figcaption>
+</figure>
 <ul>
-  <li>Built <code>docs/poster.html</code> — an A0 portrait (841 × 1189 mm) poster in ten numbered
+  <li>Built <code>docs/poster.html</code> — an A0 landscape (1189 × 841 mm) poster in nine numbered
       sections: Background, Objectives, Method, System Design, Differential Gas Rule, App Screens,
-      Results, Status, Site Photo, Conclusions.</li>
+      Results, Status, Conclusions.</li>
   <li>Rendered it to <b><code>docs/poster.pdf</code></b> (single A0 page, print-ready) with headless Edge.
       To re-export: open the HTML in Edge → Ctrl+P → Destination <i>Save as PDF</i> → Paper <i>A0</i> →
       Margins <i>None</i> → Background graphics <i>ON</i>.</li>
-  <li>Scaled all typography for A0 reading distance (≈1.45×), balanced the three columns, added the
-      architecture diagram, the equation block, the threshold table, a results chart, a sample alert
-      block and the conclusions strip.</li>
+  <li>Scaled all typography for A0 reading distance (≈1.45×), tightened the three columns so the cards
+      read as solid blocks, added the architecture diagram, the equation block, the threshold table,
+      a results chart, a sample alert block and the conclusions strip.</li>
   <li><b>Status section now states the truth:</b> extraction fan <i>NOT FITTED</i>, maize on site
       <i>NOT YET</i>, 90-day trial <i>WAITING ON GRAIN</i>, with a line explaining that the prototype is
       complete and testable now and that grain + fan are site dependencies, not build items.</li>
-  <li>Two placeholders remain for you: the <b>site photograph</b> and the <b>QR code</b> (both marked in
-      the HTML).</li>
+  <li>The System Design section shows the <b>actual hardware: 2 × MQ-135 (one in the stack, one
+      reference) + SHT31, each sending its readings to the ESP32</b> — no site photograph and no QR
+      code, as requested.</li>
 </ul>
 
 <h4>4.2 Backend fixes (the “blank readings / dead buttons” report)</h4>
@@ -264,11 +282,12 @@ Alert only when the condition holds for N = 3 consecutive readings (persistence)
     <td>Temperature and humidity are now parsed separately and stored as their own reading rows</td>
   </tr>
   <tr>
-    <td>Only one stack was ever evaluated</td>
-    <td>Stack B was flagged <code>is_control</code>, so no gas sensor had been created for it (only 3
-        sensors existed)</td>
-    <td>Stack B is now a monitored stack and sensor 4 (MQ-135, GPIO 35) was created —
-        <b>4 sensors</b>, and every reading returns D for Stack A <i>and</i> Stack B</td>
+    <td>Sensor count did not match the hardware</td>
+    <td>A fourth sensor (Stack B MQ-135, GPIO 35) had been added during testing, so the database
+        claimed <b>4 sensors</b> when only <b>3 are physically wired</b></td>
+    <td>Stack B's sensor is now deactivated (<code>is_active = 0</code>) — the deployed node is
+        <b>2 × MQ-135 (stack + reference) + 1 × SHT31</b>, and every reading returns D for the
+        monitored stack only</td>
   </tr>
   <tr>
     <td>Temperature alerts could break on empty data</td>
@@ -279,7 +298,7 @@ Alert only when the condition holds for N = 3 consecutive readings (persistence)
 </table>
 <p>
   Verification: <code>backend/smoke_test.js</code> re-run after the restart — <b>21 passed, 0 failed</b>,
-  and a live <code>POST /api/readings</code> returns both stacks with their D values while
+  and a live <code>POST /api/readings</code> returns the monitored stack with its D value while
   <code>GET /api/latest</code> returns <code>co2_ppm</code>, <code>temperature_c</code>,
   <code>humidity_rh</code> and <code>risk_level</code>.
 </p>
@@ -318,7 +337,7 @@ Alert only when the condition holds for N = 3 consecutive readings (persistence)
   <tr><td>Automated API suite (<code>backend/smoke_test.js</code>)</td><td><b>21 passed, 0 failed</b></td></tr>
   <tr><td>Tables in <code>maize_ews</code></td><td>10</td></tr>
   <tr><td>Migrations applied</td><td>4 (v1 → v4, idempotent runner)</td></tr>
-  <tr><td>Sensors registered</td><td>4 — Store-air SHT31 · Store-air reference MQ-135 · Stack A MQ-135 · Stack B MQ-135</td></tr>
+  <tr><td>Sensors registered</td><td><b>3 active</b> — Store-air SHT31 · Store-air reference MQ-135 · Stack MQ-135 (a 4th, Stack B, is deactivated to match the wired hardware)</td></tr>
   <tr><td>Seed data</td><td>5 users · 1 store · 3 stacks · 76 readings · 5 alerts</td></tr>
   <tr><td>Endpoints</td><td>27 (auth, stores, stacks, profile, history, readings, baseline, latest, alerts, fan, rules, treatment, stats, reset, health)</td></tr>
 </table>
@@ -358,11 +377,6 @@ Alert only when the condition holds for N = 3 consecutive readings (persistence)
     <td>The local fan rule and the backend <code>/api/fan</code> endpoint work, but there is no hardware
         to switch; the dashboard fan tile reads OFF</td>
     <td>Install relay + fan on GPIO 26, then re-test the on/off thresholds</td>
-  </tr>
-  <tr>
-    <td>Poster placeholders (photo, QR)</td>
-    <td>The photo frame and QR square are marked placeholders</td>
-    <td>Drop in the site photo and a real QR (link to the repo / demo) before printing</td>
   </tr>
   <tr>
     <td>Lint (4 errors) and typecheck (30 errors)</td>

@@ -1,6 +1,6 @@
 # Maize EWS — Poster Presentation (A0 Portrait)
 
-## 📋 POSTER STRUCTURE FOR PRINT (841mm × 1189mm)
+## 📋 POSTER STRUCTURE FOR PRINT (1189mm × 841mm)
 
 ---
 
@@ -166,7 +166,7 @@ users ◄── resolves ── alerts ──► stacks ──► stores
 - **Code/Formula**: 20 pt, Monospace, #123F2A
 
 #### LAYOUT GRID
-- 3 columns × 5 rows (A0 portrait)
+- 3 columns × 3 rows (A0 landscape)
 - 20 mm margins, 12 mm gutters
 - Visual weight: 40% center (system diagram), 30% left (grounding), 30% right (results)
 
