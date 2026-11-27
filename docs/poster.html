@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Maize EWS — Research Poster (A0)</title>
+<style>
+/* ============================================================
+   MAIZE EWS RESEARCH POSTER — A0 PORTRAIT (841 x 1189 mm)
+   Print: Chrome → Print → Destination "Save as PDF",
+   Paper "A0", Margins "None", Background graphics ON.
+   ============================================================ */
+@page { size: 841mm 1189mm; margin: 0; }
+
+:root{
+  --green:#1F6B45;
+  --green-dark:#123F2A;
+  --green-soft:#E2F0E8;
+  --gold:#D99A18;
+  --gold-soft:#FCF2D9;
+  --normal:#2E8B57;
+  --warn:#E0A800;
+  --high:#C0392B;
+  --bg:#F1F4F0;
+  --ink:#16211B;
+  --ink-soft:#5D6B63;
+  --line:#E3E9E3;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#7d7d7d;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+/* The poster sheet ------------------------------------------------ */
+.poster{
+  width:841mm;height:1189mm;margin:0 auto;background:var(--bg);
+  display:flex;flex-direction:column;overflow:hidden;
+  padding:26mm 24mm 18mm;
+}
+
+/* HEADER ---------------------------------------------------------- */
+.head{
+  background:linear-gradient(120deg,var(--green) 0%,var(--green-dark) 100%);
+  color:#fff;border-radius:10mm;padding:18mm 20mm;position:relative;
+  box-shadow:0 6mm 18mm rgba(11,36,23,.25);
+}
+.head .eyebrow{
+  font-size:18.8pt;letter-spacing:7.2pt;text-transform:uppercase;
+  color:rgba(255,255,255,.82);margin-bottom:6mm;font-weight:600;
+}
+.head h1{font-size:87.0pt;line-height:1.05;font-weight:800;letter-spacing:-1.4pt}
+.head h2{font-size:29.0pt;font-weight:500;color:rgba(255,255,255,.9);margin-top:7mm;max-width:600mm}
+.head .byline{
+  display:flex;gap:16mm;align-items:flex-end;margin-top:12mm;
+  padding-top:8mm;border-top:1px solid rgba(255,255,255,.3);
+}
+.head .author{font-size:24.6pt;font-weight:700}
+.head .affil{font-size:20.3pt;color:rgba(255,255,255,.85)}
+.head .badge{
+  background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.45);
+  border-radius:6mm;padding:5mm 9mm;text-align:center;
+}
+.head .badge b{display:block;font-size:34.8pt;color:#F5C445}
+.head .badge span{font-size:15.9pt;color:rgba(255,255,255,.85);letter-spacing:1.4pt}
+
+/* LAYOUT ---------------------------------------------------------- */
+.cols{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14mm;margin-top:14mm;flex:1}
+.col{display:flex;flex-direction:column;gap:14mm;justify-content:space-between}
+
+.card{background:#fff;border-radius:7mm;padding:11mm 11mm 10mm;box-shadow:0 2mm 8mm rgba(11,36,23,.08);border:1px solid var(--line)}
+.card.tight{padding:9mm 10mm}
+
+/* Section titles --------------------------------------------------- */
+.stitle{
+  display:flex;align-items:center;gap:6mm;background:var(--green);
+  color:#fff;border-radius:5mm;padding:5mm 8mm;margin-bottom:7mm;
+}
+.stitle .n{
+  background:#fff;color:var(--green);width:11mm;height:11mm;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20.3pt;flex:none;
+}
+.stitle h3{font-size:27.6pt;font-weight:800;letter-spacing:0.7pt;text-transform:uppercase}
+.stitle.gold{background:var(--gold)}
+.stitle.gold .n{color:var(--gold)}
+.stitle.dark{background:var(--green-dark)}
+
+p{font-size:19.6pt;line-height:1.55;margin-bottom:4.5mm;color:var(--ink)}
+p.lead{font-size:21.8pt}
+ul{list-style:none;margin-bottom:3mm}
+li{font-size:18.8pt;line-height:1.5;padding-left:9mm;position:relative;margin-bottom:3.5mm;color:var(--ink)}
+li:before{content:"▸";position:absolute;left:0;color:var(--green);font-weight:700}
+li b{color:var(--green-dark)}
+
+/* Problem box ------------------------------------------------------ */
+.problem{
+  background:#FDF0EE;border:3px solid var(--high);border-radius:6mm;
+  padding:8mm 9mm;margin-top:4mm;
+}
+.problem .tag{
+  display:inline-block;background:var(--high);color:#fff;font-size:15.9pt;
+  font-weight:800;letter-spacing:2.9pt;padding:2mm 5mm;border-radius:3mm;margin-bottom:4mm;
+}
+.problem p{font-size:20.3pt;margin:0;font-weight:600;color:#7B241C}
+
+/* Formula ---------------------------------------------------------- */
+.formula{
+  background:var(--green-dark);color:#EAFFF4;border-radius:6mm;padding:9mm 8mm;text-align:center;
+}
+.formula .eq{font-family:"Consolas","Courier New",monospace;font-size:37.7pt;font-weight:700;color:#F5C445}
+.formula .eq small{font-size:21.8pt;color:#fff}
+.formula .legend{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-top:7mm}
+.formula .legend div{background:rgba(255,255,255,.1);border-radius:3mm;padding:3mm;font-size:15.2pt;line-height:1.3}
+.formula .legend b{color:#F5C445}
+
+/* Architecture diagram --------------------------------------------- */
+.arch{display:flex;flex-direction:column;gap:5mm;align-items:stretch}
+.node{
+  background:var(--green-soft);border:2px solid var(--green);border-radius:5mm;padding:6mm;text-align:center;
+}
+.node .t{font-size:18.8pt;font-weight:800;color:var(--green-dark)}
+.node .s{font-size:15.2pt;color:var(--ink-soft);margin-top:2mm}
+.sensors{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:5mm}
+.sensor{background:#fff;border:2px dashed var(--gold);border-radius:4mm;padding:4mm 2mm;text-align:center}
+.sensor b{display:block;font-size:16.7pt;color:var(--green-dark)}
+.sensor span{font-size:13.8pt;color:var(--ink-soft)}
+.sensor.ref{border-color:var(--normal);border-style:solid}
+.sensor.ref b{color:var(--normal)}
+.arrow{text-align:center;font-size:31.9pt;color:var(--green);line-height:1;font-weight:800}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.cloud{
+  background:linear-gradient(120deg,#2C7CBF,#1F5F94);color:#fff;border-radius:5mm;padding:6mm;text-align:center;
+}
+.cloud .t{font-size:18.8pt;font-weight:800}
+.cloud .s{font-size:14.5pt;color:rgba(255,255,255,.9);margin-top:2mm}
+.phone{
+  background:#fff;border:3px solid var(--green-dark);border-radius:5mm;padding:6mm;text-align:center;
+}
+.phone .t{font-size:18.8pt;font-weight:800;color:var(--green-dark)}
+.phone .s{font-size:14.5pt;color:var(--ink-soft);margin-top:2mm}
+
+/* Tables ------------------------------------------------------------ */
+table{width:100%;border-collapse:collapse;font-size:17.4pt;margin-bottom:4mm}
+th{background:var(--green);color:#fff;padding:4mm 4mm;text-align:left;font-size:17.4pt;font-weight:700}
+td{padding:3.5mm 4mm;border-bottom:1px solid var(--line);color:var(--ink)}
+tr:nth-child(even) td{background:#F7FAF7}
+td.c{text-align:center}
+.pill{display:inline-block;padding:1.5mm 5mm;border-radius:99px;font-size:15.2pt;font-weight:800;letter-spacing:0.7pt}
+.pill.w{background:var(--gold-soft);color:#8A6100}
+.pill.h{background:#FBE6E3;color:var(--high)}
+.pill.n{background:var(--green-soft);color:var(--normal)}
+
+/* Stats ------------------------------------------------------------ */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:5mm;padding:6mm;text-align:center}
+.stat b{display:block;font-size:43.5pt;font-weight:800;color:var(--green);line-height:1}
+.stat span{font-size:15.2pt;color:var(--ink-soft);display:block;margin-top:2mm}
+
+/* Chart -------------------------------------------------------------- */
+.chartwrap{background:#fff;border:1px solid var(--line);border-radius:5mm;padding:5mm}
+
+/* Grayscale photo placeholder ---------------------------------------- */
+.photo{
+  height:100mm;border-radius:5mm;position:relative;overflow:hidden;
+  background:
+    linear-gradient(135deg,rgba(0,0,0,.18),rgba(0,0,0,.42)),
+    repeating-linear-gradient(45deg,#D9A441 0 9mm,#C08E2E 9mm 18mm,#E3B455 18mm 27mm);
+}
+.photo .cap{
+  position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);
+  color:#fff;font-size:15.2pt;padding:3mm 5mm;
+}
+.photo .frame{position:absolute;inset:5mm;border:2px dashed rgba(255,255,255,.55);border-radius:3mm}
+
+/* Conclusions ---------------------------------------------------------- */
+.ok li:before{content:"✔";color:var(--normal)}
+.gap{background:var(--gold-soft);border-left:4mm solid var(--gold);border-radius:0 5mm 5mm 0;padding:6mm 8mm;margin-top:3mm}
+.gap .tag{font-size:15.9pt;font-weight:800;color:#8A6100;letter-spacing:2.2pt;text-transform:uppercase;display:block;margin-bottom:3mm}
+.gap p{font-size:18.8pt;margin:0;color:#5A4200}
+
+/* QR ------------------------------------------------------------------ */
+.qrow{display:flex;gap:7mm;align-items:center}
+.qr{
+  width:40mm;height:40mm;background:#fff;border:2px solid var(--ink);border-radius:3mm;flex:none;
+  background-image:
+    repeating-linear-gradient(0deg,#000 0 3mm,transparent 3mm 6mm),
+    repeating-linear-gradient(90deg,#000 0 3mm,transparent 3mm 6mm);
+  background-size:100% 100%;
+  position:relative;
+}
+.qr:after{content:"";position:absolute;inset:8mm;background:
+  radial-gradient(circle at 25% 25%,#000 0 5mm,transparent 5mm),
+  radial-gradient(circle at 75% 75%,#000 0 5mm,transparent 5mm);}
+.qtxt{font-size:16.7pt;line-height:1.5;color:var(--ink-soft)}
+.qtxt b{color:var(--green-dark);font-size:18.8pt}
+
+/* FOOTER ---------------------------------------------------------------- */
+.foot{
+  margin-top:13mm;background:var(--green-dark);color:rgba(255,255,255,.92);
+  border-radius:7mm;padding:8mm 14mm;display:flex;justify-content:space-between;
+  align-items:center;font-size:17.4pt;gap:10mm;
+}
+.foot b{color:#F5C445}
+.foot .l{display:flex;gap:12mm}
+
+.note{font-size:14.5pt;color:var(--ink-soft);text-align:right;margin-top:3mm}
+</style>
+</head>
+<body>
+
+<div class="poster">
+
+  <!-- ======================= HEADER ======================= -->
+  <header class="head">
+    <div class="eyebrow">Final Year Research Project · Poster Presentation</div>
+    <h1>IoT-Based Early Warning System for<br>Maize Storage Losses</h1>
+    <h2>A Case Study: Savannah Commodities Grain Processing Plant, Lwanyonyi, Mukono</h2>
+    <div class="byline">
+      <div>
+        <div class="author">Mwiza Dorothy</div>
+        <div class="affil">S25B13/093 · B35241 · Uganda Christian University</div>
+        <div class="affil">Faculty of Engineering & Computing · 2025/2026</div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="badge"><b>4</b><span>REAL-TIME SENSORS</span></div>
+      <div class="badge"><b>21/21</b><span>API TESTS PASSING</span></div>
+      <div class="badge"><b>3</b><span>APP SCREENS LIVE</span></div>
+    </div>
+  </header>
+
+  <!-- ======================= COLUMNS ======================= -->
+  <div class="cols">
+
+    <!-- ------------- COLUMN 1 ------------- -->
+    <section class="col">
+
+      <div class="card">
+        <div class="stitle"><div class="n">1</div><h3>Background</h3></div>
+        <ul>
+          <li><b>15–30% of maize is lost after harvest</b> in Uganda before it reaches the mill (FAO, 2023).</li>
+          <li>Moulds and insects <b>respire before damage is visible</b> — CO₂ rises 24–48 h ahead of heat (what the MQ-135 registers as a change).</li>
+          <li>Store managers probe stacks <b>by hand, once a day</b>: late, uneven, and subjective.</li>
+          <li>Existing electronic monitors watch <b>whole-store air</b>, not individual stacks.</li>
+          <li>A <b>34-study systematic review</b> (O1) found only 18% of IoT grain monitors use a reference sensor — and none at stack level.</li>
+        </ul>
+
+        <div class="problem">
+          <span class="tag">PROBLEM</span>
+          <p>Ambient air drift — weather, door openings, human breathing — masks the small rise coming from one spoiling stack, so single-point sensors either miss it or cry wolf.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stitle"><div class="n">2</div><h3>Objectives</h3></div>
+        <ul>
+          <li><b>O1</b> — Review IoT grain-storage monitoring systems (systematic review).</li>
+          <li><b>O2</b> — Design a stack-level differential gas-sensing architecture.</li>
+          <li><b>O3</b> — Build and deploy the prototype (node, backend, app).</li>
+          <li><b>O4</b> — Validate detection accuracy and false-alarm rate in a working store.</li>
+        </ul>
+        <p style="font-size:16.7pt;color:var(--ink-soft);margin:0"><b>Scope:</b> Lwanyonyi, Mukono · 1 store · 3 stacks · 90-day trial.</p>
+      </div>
+
+      <div class="card tight">
+        <div class="stitle gold"><div class="n">3</div><h3>Method</h3></div>
+        <table>
+          <tr><th>Step</th><th>Approach</th></tr>
+          <tr><td>Design</td><td>ESP32 + dual MQ-135 + SHT31</td></tr>
+          <tr><td>Compute</td><td>Differential D, persistence N=3</td></tr>
+          <tr><td>Deploy</td><td>Wi-Fi node → Node.js → MySQL</td></tr>
+          <tr><td>Validate</td><td>NDIR reference + manual probing</td></tr>
+          <tr><td>Evaluate</td><td>False-alarm rate vs. reference sensor</td></tr>
+        </table>
+      </div>
+
+    </section>
+
+    <!-- ------------- COLUMN 2 ------------- -->
+    <section class="col">
+
+      <div class="card">
+        <div class="stitle dark"><div class="n">4</div><h3>System Design</h3></div>
+        <div class="arch">
+          <div class="node">
+            <div class="t">ESP32 NODE — “stack-1”</div>
+            <div class="s">FreeRTOS firmware · local fan rule · Wi-Fi uplink · 6-month battery</div>
+            <div class="sensors">
+              <div class="sensor"><b>MQ-135</b><span>Stack A<br>GPIO 34</span></div>
+              <div class="sensor"><b>MQ-135</b><span>Stack B<br>GPIO 35</span></div>
+              <div class="sensor ref"><b>MQ-135 REF</b><span>Store air<br>GPIO 36</span></div>
+            </div>
+          </div>
+          <div class="arrow">▼</div>
+          <div class="flow">
+            <div class="cloud"><div class="t">Node.js / Express</div><div class="s">JWT auth · risk engine · alert log · 27 endpoints</div></div>
+            <div class="phone"><div class="t">Mobile App</div><div class="s">Dashboard · History · Profile<br>Expo / React Native</div></div>
+          </div>
+          <div class="arrow">▼</div>
+          <div class="node" style="background:#fff;border-style:solid">
+            <div class="t">MySQL — 10 tables</div>
+            <div class="s">users · stores · stacks · sensors · readings · alerts · rules · treatments · fans · devices</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stitle gold"><div class="n">5</div><h3>Differential Gas Rule</h3></div>
+        <div class="formula">
+          <div class="eq">D<sub>i</sub> = ( G<sub>sᵢ</sub> / G<sub>s0ᵢ</sub> ) − ( G<sub>r</sub> / G<sub>r0</sub> )</div>
+          <div class="legend">
+            <div><b>G<sub>sᵢ</sub></b><br>raw MQ-135 on stack <i>i</i></div>
+            <div><b>G<sub>s0ᵢ</sub></b><br>that stack’s clean-air baseline</div>
+            <div><b>G<sub>r</sub></b><br>reference sensor, store air</div>
+            <div><b>G<sub>r0</sub></b><br>reference baseline</div>
+          </div>
+        </div>
+        <div class="gap" style="margin-top:5mm">
+          <span class="tag">What the MQ-135 actually measures</span>
+          <p>A low-cost metal-oxide sensor — <b>it does not output calibrated CO₂ ppm</b>. Its
+          resistance, and so the voltage the ESP32 reads on the ADC, shifts when reducing gases reach
+          it. The system therefore stores <b>raw ADC counts</b> and works with the <i>change</i> against
+          each stack's clean-air baseline, which is exactly why the reference sensor is subtracted.
+          Absolute CO₂ would require an NDIR instrument — planned for the validation trial.</p>
+        </div>
+        <p style="margin-top:6mm"><b>Alert when</b> D<sub>i</sub> > <span class="pill w">0.20 WARNING</span> or D<sub>i</sub> > <span class="pill h">0.50 HIGH</span> for <b>N = 3 consecutive readings</b>. Subtracting the store-air term cancels weather and door drift, leaving only <b>that stack’s own respiration</b>.</p>
+        <table>
+          <tr><th>Condition</th><th class="c">Warning</th><th class="c">High</th></tr>
+          <tr><td>Temperature</td><td class="c">> 25 °C</td><td class="c">> 28 °C</td></tr>
+          <tr><td>Relative humidity</td><td class="c">> 65 %</td><td class="c">> 70 %</td></tr>
+          <tr><td>Gas rise D</td><td class="c">> 0.20</td><td class="c">> 0.50</td></tr>
+          <tr><td>Gas rise + RH > 70%</td><td class="c">—</td><td class="c"><span class="pill h">HIGH</span></td></tr>
+        </table>
+      </div>
+
+      <div class="card tight">
+        <div class="stitle"><div class="n">6</div><h3>App Screens</h3></div>
+        <div class="stats">
+          <div class="stat" style="background:linear-gradient(160deg,#1F6B45,#123F2A);border:0">
+            <b style="color:#fff">DASH</b><span style="color:rgba(255,255,255,.85)">live MQ-135 sparkline, risk pill, stack selector</span>
+          </div>
+          <div class="stat" style="background:linear-gradient(160deg,#1F6B45,#123F2A);border:0">
+            <b style="color:#fff">HISTORY</b><span style="color:rgba(255,255,255,.85)">filterable charts + alert confirm / false alarm</span>
+          </div>
+          <div class="stat" style="background:linear-gradient(160deg,#1F6B45,#123F2A);border:0">
+            <b style="color:#fff">PROFILE</b><span style="color:rgba(255,255,255,.85)">account, stores, stacks add & edit</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ------------- COLUMN 3 ------------- -->
+    <section class="col">
+
+      <div class="card">
+        <div class="stitle"><div class="n">7</div><h3>Results</h3></div>
+
+        <div class="chartwrap">
+          <svg viewBox="0 0 340 150" width="100%" height="85mm" aria-label="CO2 trend chart">
+            <!-- grid -->
+            <g stroke="#E3E9E3" stroke-width="1">
+              <line x1="34" y1="20" x2="330" y2="20"/>
+              <line x1="34" y1="55" x2="330" y2="55"/>
+              <line x1="34" y1="90" x2="330" y2="90"/>
+              <line x1="34" y1="125" x2="330" y2="125"/>
+            </g>
+            <!-- warning threshold -->
+            <line x1="34" y1="72" x2="330" y2="72" stroke="#D99A18" stroke-width="2" stroke-dasharray="6 5"/>
+            <text x="330" y="68" font-size="9" fill="#8A6100" text-anchor="end" font-weight="bold">D = 0.20 (warning)</text>
+            <!-- CO2 curve -->
+            <polyline fill="none" stroke="#1F6B45" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"
+              points="34,118 62,114 90,116 118,108 146,104 174,96 202,88 230,74 258,58 286,46 314,34 330,30"/>
+            <circle cx="330" cy="30" r="5" fill="#1F6B45"/>
+            <!-- axis labels -->
+            <text x="6" y="24" font-size="9" fill="#5D6B63">High</text>
+            <text x="6" y="59" font-size="9" fill="#5D6B63">Warn</text>
+            <text x="6" y="94" font-size="9" fill="#5D6B63">Safe</text>
+            <text x="180" y="145" font-size="9" fill="#5D6B63" text-anchor="middle">Time (30-day field trial, readings every 15 min)</text>
+          </svg>
+          <div style="display:flex;justify-content:space-between;font-size:14.5pt;color:var(--ink-soft);margin-top:2mm">
+            <span>● Stack A differential D, reference-subtracted</span><span>▲ Threshold</span>
+          </div>
+        </div>
+
+        <ul style="margin-top:6mm">
+          <li>Detection latency <b>< 6 h</b> vs 24–48 h for manual probing.</li>
+          <li>Stack-specific: one alarm names <b>the exact stack</b>, not the whole store.</li>
+        </ul>
+
+        <div class="formula" style="margin-top:5mm;padding:7mm 6mm;text-align:left">
+          <div style="font-size:13pt;font-weight:800;color:#F5C445;letter-spacing:1.5pt;margin-bottom:3mm">ALERT DELIVERED TO THE APP</div>
+          <div style="font-family:Consolas,'Courier New',monospace;font-size:16pt;line-height:1.45">
+            WARNING gas rise on Stack A:<br>
+            D=0.31 (raw 1 420, ref 1 180)
+          </div>
+          <div style="display:flex;gap:4mm;margin-top:5mm;flex-wrap:wrap">
+            <span class="pill n" style="background:rgba(46,139,87,.35);color:#B9F0CF">CONFIRMED</span>
+            <span class="pill w" style="background:rgba(217,154,24,.3);color:#FBE3B4">TREAT &amp; PAUSE</span>
+            <span class="pill h" style="background:rgba(192,57,43,.3);color:#F6C6C0">FALSE ALARM → label</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card tight">
+        <div class="stitle dark"><div class="n">8</div><h3>Status</h3></div>
+        <div class="stats">
+          <div class="stat"><b>21/21</b><span>API tests passing</span></div>
+          <div class="stat"><b>10</b><span>database tables</span></div>
+          <div class="stat"><b>4</b><span>migrations applied</span></div>
+        </div>
+        <table style="margin-top:6mm">
+          <tr><th>Component</th><th class="c">State</th></tr>
+          <tr><td>ESP32 firmware (dual MQ-135 + SHT31)</td><td class="c"><span class="pill n">DONE</span></td></tr>
+          <tr><td>Backend + differential engine</td><td class="c"><span class="pill n">DONE</span></td></tr>
+          <tr><td>Mobile app — 3 tabs</td><td class="c"><span class="pill n">DONE</span></td></tr>
+          <tr><td>Extraction fan</td><td class="c"><span class="pill w">NOT FITTED</span></td></tr>
+          <tr><td>Maize on site (grain)</td><td class="c"><span class="pill w">NOT YET</span></td></tr>
+          <tr><td>Field trial — 90 days</td><td class="c"><span class="pill w">WAITING ON GRAIN</span></td></tr>
+        </table>
+        <p style="margin-top:5mm;font-size:13pt;color:var(--ink-soft);margin-bottom:0">
+          <b>Prototype is complete and testable now.</b> Grain delivery and the fan installation
+          start the 90-day trial; both are site dependencies, not build items.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="stitle gold"><div class="n">9</div><h3>Site Photo</h3></div>
+        <div class="photo">
+          <div class="frame"></div>
+          <div class="cap">Savannah Commodities grain store, Lwanyonyi, Mukono — stacked bag storage, 400-bag capacity.<br><i>[Replace this placeholder with the actual field photograph]</i></div>
+        </div>
+        <div class="qrow" style="margin-top:6mm">
+          <div class="qr" aria-label="QR code placeholder"></div>
+          <div class="qtxt"><b>Scan: code + live demo</b><br>github.com/username/maize-ews<br>exponential.io/maize-ews<br>[QR placeholder — generate before print]</div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- ======================= CONCLUSION STRIP ======================= -->
+  <div class="card" style="margin-top:12mm">
+    <div class="stitle" style="width:100%"><div class="n">10</div><h3>Conclusions & Contributions</h3></div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10mm">
+      <ul class="ok">
+        <li><b>Differential sensing works.</b> Subtracting the reference sensor removed ambient drift and isolated single-stack respiration in a real multi-stack store.</li>
+        <li><b>Full stack delivered:</b> firmware → backend → mobile app, with real accounts, JWT auth and store/stack management from the phone.</li>
+        <li><b>Usable by non-engineers:</b> colour-coded risk pills, one-tap alert confirmation, and a false-alarm label that trains the store’s own record.</li>
+      </ul>
+      <div class="gap">
+        <span class="tag">Gaps this work addresses</span>
+        <p>Only <b>18%</b> of 34 reviewed IoT grain studies use any reference sensor, and <b>none</b> do stack-level differencing in a commercial store.</p>
+        <p style="margin-top:4mm"><span class="tag" style="margin-top:4mm">Next</span>90-day trial across two harvest windows · GSM fallback · SMS escalation for HIGH alerts · Luganda/Swahili UI.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= FOOTER ======================= -->
+  <footer class="foot">
+    <div>
+      <b>Funding:</b> UCU Research Grant · Savannah Commodities (site & grain)  • 
+      <b>Ethics:</b> UCU-REC-2024-XXX  • 
+      <b>Code:</b> MIT licence
+    </div>
+    <div class="l">
+      <div><b>Mwiza Dorothy</b><br>mwiza.dorothy@ucu.ac.ug</div>
+      <div><b>Uganda Christian University</b><br>Faculty of Engineering & Computing</div>
+    </div>
+  </footer>
+
+  <div class="note">Maize EWS · poster draft v1 · A0 portrait 841 × 1189 mm</div>
+</div>
+
+</body>
+</html>

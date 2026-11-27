@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maize Storage Early Warning</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f2;color:#222}
+header{background:#2f5d3a;color:#fff;padding:14px 20px}
+main{max-width:900px;margin:auto;padding:16px}
+.banner{border-radius:10px;padding:18px;color:#fff;font-size:1.6rem;font-weight:700;text-align:center;background:#888}
+.NORMAL{background:#2e8b57}.WARNING{background:#e0a800;color:#222}.HIGH{background:#c0392b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0}
+.card{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px #0002}
+.card small{color:#666;display:block}.card b{font-size:1.7rem}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.75rem;color:#fff;background:#888}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+td,th{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;font-size:.9rem}
+h2{margin:20px 0 8px}
+</style></head><body>
+<header><b>Maize Storage Early Warning System</b> — prototype</header>
+<main>
+<div id="banner" class="banner">Waiting for data…</div>
+<div class="grid">
+ <div class="card"><small>Temperature</small><b id="t">–</b> <span id="tl" class="tag"></span></div>
+ <div class="card"><small>Humidity</small><b id="h">–</b> <span id="hl" class="tag"></span></div>
+ <div class="card"><small>Gas rise (D)</small><b id="d">–</b> <span id="gl" class="tag"></span></div>
+ <div class="card"><small>Fan</small><b id="fan">–</b></div>
+</div>
+<small id="when"></small>
+<h2>Alerts</h2>
+<table><thead><tr><th>Time</th><th>Level</th><th>Message</th></tr></thead><tbody id="alerts"></tbody></table>
+<h2>Fan log</h2>
+<table><thead><tr><th>Time</th><th>Action</th><th>Reason</th></tr></thead><tbody id="fanlog"></tbody></table>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const tag=(el,l)=>{el.textContent=l;el.className='tag '+l};
+async function tick(){
+ try{
+  const l=await (await fetch('/api/latest')).json();
+  if(l){
+   $('banner').textContent='STORE RISK: '+l.risk_level;$('banner').className='banner '+l.risk_level;
+   $('t').textContent=l.temperature.toFixed(1)+' °C';$('h').textContent=l.humidity.toFixed(1)+' %';
+   $('d').textContent=l.gas_d==null?'no baseline':l.gas_d.toFixed(2);
+   tag($('tl'),l.temp_level);tag($('hl'),l.hum_level);tag($('gl'),l.gas_level);
+   $('fan').textContent=l.fan_state?'ON':'OFF';
+   $('when').textContent='Last reading: '+new Date(l.recorded_at).toLocaleString();
+  }
+  const a=await (await fetch('/api/alerts')).json();
+  $('alerts').innerHTML=a.map(x=>`<tr><td>${new Date(x.created_at).toLocaleString()}</td><td><span class="tag ${x.level}">${x.level}</span></td><td>${x.message}</td></tr>`).join('')||'<tr><td colspan=3>No alerts</td></tr>';
+  const f=await (await fetch('/api/fan')).json();
+  $('fanlog').innerHTML=f.map(x=>`<tr><td>${new Date(x.created_at).toLocaleString()}</td><td>${x.action}</td><td>${x.reason||''}</td></tr>`).join('')||'<tr><td colspan=3>No fan actions</td></tr>';
+ }catch(e){$('banner').textContent='Cannot reach backend';$('banner').className='banner'}
+}
+tick();setInterval(tick,2000);
+</script></body></html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Maize EWS — Build &amp; Test Report</title>
+<style>
+/* ============================================================
+   BUILD & TEST REPORT - A4, print via Edge/Chrome
+   ============================================================ */
+@page { size: A4; margin: 16mm 15mm; }
+
+:root{
+  --green:#1F6B45;
+  --green-dark:#123F2A;
+  --green-soft:#E2F0E8;
+  --gold:#D99A18;
+  --gold-soft:#FCF2D9;
+  --red:#C0392B;
+  --red-soft:#FBE6E3;
+  --ink:#16211B;
+  --soft:#5D6B63;
+  --line:#E3E9E3;
+  --bg:#F7FAF7;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);font-size:10.4pt;line-height:1.55;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+
+/* Cover block -------------------------------------------------- */
+.cover{
+  background:linear-gradient(120deg,var(--green) 0%,var(--green-dark) 100%);
+  color:#fff;border-radius:6mm;padding:10mm 11mm;margin-bottom:7mm;
+}
+.cover .eyebrow{font-size:8.5pt;letter-spacing:3pt;text-transform:uppercase;opacity:.85;margin-bottom:3mm}
+.cover h1{font-size:27pt;line-height:1.1;font-weight:800;letter-spacing:-.4pt}
+.cover h2{font-size:12pt;font-weight:500;opacity:.92;margin-top:3mm}
+.cover .meta{display:flex;gap:7mm;flex-wrap:wrap;margin-top:6mm;padding-top:5mm;
+  border-top:1px solid rgba(255,255,255,.3);font-size:9pt;opacity:.92}
+.cover .meta b{color:#F5C445}
+
+/* Headings ----------------------------------------------------- */
+h3{
+  font-size:13.5pt;color:var(--green-dark);font-weight:800;margin:7mm 0 3mm;
+  padding-bottom:2mm;border-bottom:2px solid var(--green);page-break-after:avoid;
+}
+h4{font-size:11pt;color:var(--green);font-weight:800;margin:5mm 0 2mm;page-break-after:avoid}
+p{margin-bottom:3mm}
+ul,ol{margin:0 0 3.5mm 6mm}
+li{margin-bottom:1.6mm}
+b,strong{color:var(--green-dark)}
+code,.mono{font-family:Consolas,"Courier New",monospace;font-size:9.4pt;background:var(--bg);
+  border:1px solid var(--line);border-radius:3px;padding:.4mm 1.6mm}
+pre{
+  font-family:Consolas,"Courier New",monospace;font-size:9pt;background:var(--bg);
+  border:1px solid var(--line);border-left:3px solid var(--green);border-radius:4px;
+  padding:4mm 5mm;margin-bottom:4mm;white-space:pre-wrap;line-height:1.5;
+}
+
+/* Tables ------------------------------------------------------- */
+table{width:100%;border-collapse:collapse;font-size:9.3pt;margin-bottom:4.5mm;page-break-inside:avoid}
+th{background:var(--green);color:#fff;text-align:left;padding:2.4mm 3mm;font-weight:700}
+td{padding:2.2mm 3mm;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--bg)}
+td.c{text-align:center}
+
+/* Pills -------------------------------------------------------- */
+.pill{display:inline-block;padding:.6mm 3mm;border-radius:99px;font-size:8.2pt;font-weight:800;
+  letter-spacing:.4pt;white-space:nowrap}
+.pill.ok{background:var(--green-soft);color:#1E7A4B}
+.pill.wait{background:var(--gold-soft);color:#8A6100}
+.pill.no{background:var(--red-soft);color:var(--red)}
+.pill.info{background:#E3F0FA;color:#1F5F94}
+
+/* Callouts ----------------------------------------------------- */
+.note{
+  background:var(--green-soft);border-left:4px solid var(--green);border-radius:0 4px 4px 0;
+  padding:4mm 5mm;margin:0 0 5mm;
+}
+.warn{background:var(--gold-soft);border-left:4px solid var(--gold)}
+.stop{background:var(--red-soft);border-left:4px solid var(--red)}
+.note .tag{display:block;font-size:8.5pt;font-weight:800;letter-spacing:1.4pt;
+  text-transform:uppercase;color:var(--green-dark);margin-bottom:1.5mm}
+.warn .tag{color:#8A6100}
+.stop .tag{color:var(--red)}
+.note p:last-child{margin-bottom:0}
+
+/* Grid --------------------------------------------------------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:4mm 5mm}
+.box h5{font-size:9.5pt;color:var(--green-dark);font-weight:800;margin-bottom:2mm;
+  text-transform:uppercase;letter-spacing:.6pt}
+.box ul{margin-left:5mm}
+.box li{font-size:9.3pt}
+
+/* Footer note -------------------------------------------------- */
+.sign{margin-top:8mm;padding-top:4mm;border-top:2px solid var(--green);
+  display:flex;justify-content:space-between;font-size:8.6pt;color:var(--soft)}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">Final Year Research Project · Working Report</div>
+  <h1>Maize EWS — Build &amp; Test Report</h1>
+  <h2>What was built, what was fixed, what is still missing</h2>
+  <div class="meta">
+    <span><b>Author</b> Mwiza Dorothy · S25B13/093 · B35241</span>
+    <span><b>Institution</b> Uganda Christian University</span>
+    <span><b>Site</b> Savannah Commodities, Lwanyonyi, Mukono</span>
+    <span><b>Date</b> 27 November 2026</span>
+    <span><b>Version</b> prototype v1</span>
+  </div>
+</div>
+
+<h3>1. Summary</h3>
+<p>
+  The maize early-warning system is a full three-layer prototype: an <b>ESP32 sensor node</b> that
+  reads two MQ-135 stack gas sensors plus one MQ-135 reference sensor and an SHT3x temperature /
+  humidity sensor; a <b>Node.js + MySQL backend</b> that authenticates users, stores every reading and
+  decides risk using a <i>differential gas rule</i>; and an <b>Expo (React Native) mobile app</b> with
+  Dashboard, History and Profile screens.
+</p>
+<p>
+  This report records the state of the system after the current build session: the backend was
+  corrected so the app no longer shows blank readings, a fourth sensor was added so both stacks are
+  evaluated, the automated test suite was re-run (<b>21 / 21 passing</b>), and the A0 research poster
+  was produced as a print-ready PDF.
+</p>
+
+<div class="note">
+  <span class="tag">Honest status</span>
+  <p>
+    The <b>software and firmware are complete and demonstrable</b>. Two <b>site dependencies are not in
+    place yet</b>: there is <b>no maize on site</b> and the <b>extraction fan is not fitted</b>. Both are
+    shown explicitly in the poster's Status section. All readings shown in the app today come from the
+    built-in simulator or manual posts, not from real grain.
+  </p>
+</div>
+
+<h3>2. What exists now</h3>
+<table>
+  <tr><th style="width:22%">Layer</th><th style="width:34%">Technology</th><th style="width:30%">What it does</th><th style="width:14%">State</th></tr>
+  <tr>
+    <td><b>Sensor node</b><br><code>firmware/maize_ews_node/</code></td>
+    <td>ESP32 (Arduino core, 711 lines, no external libraries)</td>
+    <td>SHT3x over I2C, 3 × MQ-135 on ADC1, local fan rule, Wi-Fi uplink, serial console</td>
+    <td><span class="pill ok">DONE</span></td>
+  </tr>
+  <tr>
+    <td><b>Backend</b><br><code>backend/server.js</code></td>
+    <td>Node.js + Express (927 lines), MySQL/MariaDB, JWT + bcrypt</td>
+    <td>27 endpoints: auth, stores/stacks CRUD, readings ingest, risk engine, alerts, history, stats</td>
+    <td><span class="pill ok">DONE</span></td>
+  </tr>
+  <tr>
+    <td><b>Database</b><br><code>db/</code></td>
+    <td>MySQL database <code>maize_ews</code>, 10 tables, migrations v1→v4</td>
+    <td>users · stores · stacks · sensors · readings · alerts · risk_rules · treatments · fan_actions · devices</td>
+    <td><span class="pill ok">DONE</span></td>
+  </tr>
+  <tr>
+    <td><b>Mobile app</b><br><code>app/</code></td>
+    <td>Expo SDK 58 · React Native 0.88 · Expo Router</td>
+    <td>Sign-in, Dashboard (live + sparkline), History (charts + alert log), Profile (account, stores, stacks)</td>
+    <td><span class="pill ok">DONE</span></td>
+  </tr>
+  <tr>
+    <td><b>Extraction fan</b></td>
+    <td>Relay on GPIO26 — rule already written</td>
+    <td>Fan rule runs locally (on 28 °C, off 26 °C) and in the backend; no physical fan connected</td>
+    <td><span class="pill wait">NOT FITTED</span></td>
+  </tr>
+  <tr>
+    <td><b>Grain trial</b></td>
+    <td>—</td>
+    <td>90-day field trial needs maize delivered to the store</td>
+    <td><span class="pill wait">NOT YET</span></td>
+  </tr>
+</table>
+
+<h3>3. The rule the system applies</h3>
+<div class="note warn">
+  <span class="tag">Important: what the MQ-135 really measures</span>
+  <p>
+    The MQ-135 is a low-cost metal-oxide (MOS) sensor. <b>It does not measure CO₂ in ppm</b> and it is
+    not a calibrated gas analyser. When reducing gases reach the sensing element its resistance changes,
+    which changes the voltage the ESP32 reads on the ADC — so what we record is <b>raw ADC counts and
+    how far they move from a clean-air baseline</b>. The app and poster therefore label the value
+    <b>“MQ-135 raw counts”</b>, not ppm.
+  </p>
+  <p>
+    This is precisely why the design uses a <b>reference sensor and a differential</b>: a relative
+    sensor can only tell you <i>that the air changed</i>, so a second sensor watching store air is
+    subtracted to find out <i>whether the change came from one stack</i>. True CO₂ concentration would
+    need an NDIR instrument — that comparison is part of the validation plan (Specific Objective 4).
+  </p>
+</div>
+<p>
+  One MQ-135 watches <b>store air</b> (the reference / control sensor); the others watch individual
+  stacks. Subtracting the reference cancels weather, door openings and human breathing, leaving only
+  what a particular stack is doing:
+</p>
+<pre>D[i] = (Gs[i] / Gs0[i]) − (Gr / Gr0)          Gs = stack reading, Gr = reference reading
+                                                Gs0, Gr0 = clean-air baselines
+Alert only when the condition holds for N = 3 consecutive readings (persistence).</pre>
+<table>
+  <tr><th>Signal</th><th class="c">Warning</th><th class="c">High</th><th>Source</th></tr>
+  <tr><td>Temperature</td><td class="c">&gt; 25 °C</td><td class="c">&gt; 28 °C</td><td><code>risk_rules.temp_warn / temp_high</code></td></tr>
+  <tr><td>Relative humidity</td><td class="c">&gt; 65 %</td><td class="c">&gt; 70 %</td><td><code>hum_warn / hum_high</code></td></tr>
+  <tr><td>Differential gas rise D</td><td class="c">&gt; 0.20</td><td class="c">&gt; 0.50</td><td><code>gas_warn / gas_high</code></td></tr>
+  <tr><td>Gas rise <b>and</b> RH &gt; 70 %</td><td class="c">—</td><td class="c"><span class="pill no">HIGH</span></td><td>combination rule</td></tr>
+  <tr><td>Fan (planned hardware)</td><td class="c">on at 28 °C</td><td class="c">off at 26 °C</td><td><code>fan_on / fan_off</code> — local on the node</td></tr>
+</table>
+<p>
+  Alerts are raised only when a level <b>rises</b> above its previous level, and only for the stack that
+  changed — the message names the stack and the D value, e.g.
+  <code>WARNING gas rise on Stack A: D=0.31 (raw 1420, ref 1180)</code>.
+  An alert can then be marked <b>confirmed</b>, <b>treated</b> (which pauses further alerts) or a
+  <b>false alarm</b>, and every resolution records who resolved it.
+</p>
+
+<h3>4. What was done in this session</h3>
+<h4>4.1 Poster (new deliverable)</h4>
+<ul>
+  <li>Built <code>docs/poster.html</code> — an A0 portrait (841 × 1189 mm) poster in ten numbered
+      sections: Background, Objectives, Method, System Design, Differential Gas Rule, App Screens,
+      Results, Status, Site Photo, Conclusions.</li>
+  <li>Rendered it to <b><code>docs/poster.pdf</code></b> (single A0 page, print-ready) with headless Edge.
+      To re-export: open the HTML in Edge → Ctrl+P → Destination <i>Save as PDF</i> → Paper <i>A0</i> →
+      Margins <i>None</i> → Background graphics <i>ON</i>.</li>
+  <li>Scaled all typography for A0 reading distance (≈1.45×), balanced the three columns, added the
+      architecture diagram, the equation block, the threshold table, a results chart, a sample alert
+      block and the conclusions strip.</li>
+  <li><b>Status section now states the truth:</b> extraction fan <i>NOT FITTED</i>, maize on site
+      <i>NOT YET</i>, 90-day trial <i>WAITING ON GRAIN</i>, with a line explaining that the prototype is
+      complete and testable now and that grain + fan are site dependencies, not build items.</li>
+  <li>Two placeholders remain for you: the <b>site photograph</b> and the <b>QR code</b> (both marked in
+      the HTML).</li>
+</ul>
+
+<h4>4.2 Backend fixes (the “blank readings / dead buttons” report)</h4>
+<table>
+  <tr><th style="width:30%">Problem</th><th style="width:42%">Cause</th><th style="width:28%">Fix</th></tr>
+  <tr>
+    <td>Dashboard showed “—” for CO₂, temperature, humidity</td>
+    <td>The API returned <code>gas_stack</code> / <code>temperature</code> / <code>humidity</code> but the app
+        reads <code>co2_ppm</code> / <code>temperature_c</code> / <code>humidity_rh</code></td>
+    <td><code>/api/latest</code> and <code>/api/history</code> now return both names (aliases)</td>
+  </tr>
+  <tr>
+    <td>Wrong “latest” reading could be picked</td>
+    <td><code>/api/latest</code> returned the newest row of any kind — often a temperature-only row</td>
+    <td>It now prefers the newest <b>full stack reading</b> (gas + temp + humidity + risk) and only
+        falls back to any row if none exists</td>
+  </tr>
+  <tr>
+    <td>Humidity always equalled temperature</td>
+    <td>The ingest handler overwrote the humidity value with the temperature value for the shared
+        TEMP_HUM sensor</td>
+    <td>Temperature and humidity are now parsed separately and stored as their own reading rows</td>
+  </tr>
+  <tr>
+    <td>Only one stack was ever evaluated</td>
+    <td>Stack B was flagged <code>is_control</code>, so no gas sensor had been created for it (only 3
+        sensors existed)</td>
+    <td>Stack B is now a monitored stack and sensor 4 (MQ-135, GPIO 35) was created —
+        <b>4 sensors</b>, and every reading returns D for Stack A <i>and</i> Stack B</td>
+  </tr>
+  <tr>
+    <td>Temperature alerts could break on empty data</td>
+    <td>The old query assumed a stack reading always existed</td>
+    <td>Rewritten: device-scoped temperature <i>and</i> humidity alerts, raised only on a level rise,
+        with null-safe anchors</td>
+  </tr>
+</table>
+<p>
+  Verification: <code>backend/smoke_test.js</code> re-run after the restart — <b>21 passed, 0 failed</b>,
+  and a live <code>POST /api/readings</code> returns both stacks with their D values while
+  <code>GET /api/latest</code> returns <code>co2_ppm</code>, <code>temperature_c</code>,
+  <code>humidity_rh</code> and <code>risk_level</code>.
+</p>
+
+<h4>4.3 Code quality pass (app)</h4>
+<ul>
+  <li>TypeScript checking reduced from <b>276 errors to 30</b>: shared components now expose optional
+      props, the theme's <code>FONT</code> styles are typed as real React Native <code>TextStyle</code>
+      (so <code>fontWeight</code> literals type-check), and a rest-parameter syntax error was fixed.</li>
+  <li>Still open: 4 ESLint errors (all <i>setState called synchronously inside an effect</i> in
+      <code>data.js</code>, <code>profile.tsx</code>, <code>history.tsx</code>) and 30 type errors.
+      These do not affect runtime behaviour, but they are not yet at “clean”.</li>
+</ul>
+
+<h4>4.4 Sensor-semantics correction (CO₂ wording)</h4>
+<p>
+  The first draft of the poster and the app labelled the MQ-135 value as “CO₂ (ppm)”. That was wrong:
+  the MQ-135 gives a <b>relative change, not a calibrated concentration</b>. Corrected everywhere the
+  user sees it:
+</p>
+<ul>
+  <li><b>Poster</b> — added a “What the MQ-135 actually measures” callout in the Differential Gas Rule
+      section; background and app-screen wording changed from “CO₂ drift / CO₂ sparkline” to
+      “ambient air drift / MQ-135 sparkline”.</li>
+  <li><b>App</b> — dashboard badge now reads “MQ-135 raw counts”, tiles read “Gas trend · raw avg”,
+      History charts read “MQ-135 raw count / Average gas reading / Peak gas reading”, sign-in copy
+      says “gas, humidity and temperature”. The internal field name <code>co2_ppm</code> is unchanged so
+      nothing breaks.</li>
+  <li><b>Backend + database</b> — sensor unit changed from <code>ppm</code> to <code>counts</code> for
+      every MQ-135, with a comment recording why.</li>
+</ul>
+
+<h3>5. Data and test evidence</h3>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Automated API suite (<code>backend/smoke_test.js</code>)</td><td><b>21 passed, 0 failed</b></td></tr>
+  <tr><td>Tables in <code>maize_ews</code></td><td>10</td></tr>
+  <tr><td>Migrations applied</td><td>4 (v1 → v4, idempotent runner)</td></tr>
+  <tr><td>Sensors registered</td><td>4 — Store-air SHT31 · Store-air reference MQ-135 · Stack A MQ-135 · Stack B MQ-135</td></tr>
+  <tr><td>Seed data</td><td>5 users · 1 store · 3 stacks · 76 readings · 5 alerts</td></tr>
+  <tr><td>Endpoints</td><td>27 (auth, stores, stacks, profile, history, readings, baseline, latest, alerts, fan, rules, treatment, stats, reset, health)</td></tr>
+</table>
+
+<h3>6. How to run it</h3>
+<pre>1. Database     MySQL/MariaDB on 127.0.0.1:3307, db "maize_ews", root/rootpass
+2. Backend      cd backend &amp;&amp; node server.js          → http://localhost:3000
+3. Simulator    cd backend &amp;&amp; npm run simulate        → posts a reading every few seconds
+4. Tests        cd backend &amp;&amp; node smoke_test.js      → 21 checks
+5. App          cd app &amp;&amp; npx expo start -c --port 8082
+                open Expo Go on the phone (same Wi-Fi / hotspot) and load the project
+                server URL baked in: http://172.20.10.2:3000   (the laptop's hotspot IP)</pre>
+<table>
+  <tr><th style="width:26%">Demo account</th><th style="width:24%">Password</th><th>Role / what to show</th></tr>
+  <tr><td><code>admin</code></td><td><code>admin123</code></td><td>ADMIN — full access, reset endpoint</td></tr>
+  <tr><td><code>mwiza</code></td><td><code>mwiza123</code></td><td>STORE_MANAGER — stores, stacks, alerts</td></tr>
+</table>
+<div class="note warn">
+  <span class="tag">Networking note</span>
+  <p>
+    The phone, the laptop and the ESP32 must be on the <b>same network</b>. Firewall rules for port 3000
+    (backend) and 8082 (Metro) are already added on this laptop. If the laptop sleeps, the node's
+    readings stop — the app will show “last seen … ago” rather than crash.
+  </p>
+</div>
+
+<h3>7. Known gaps and next steps</h3>
+<table>
+  <tr><th style="width:34%">Gap</th><th style="width:40%">Why it matters</th><th style="width:26%">Next step</th></tr>
+  <tr>
+    <td><b>No maize on site yet</b></td>
+    <td>No real grain means no real spoilage signal; today's data is simulated</td>
+    <td>Deliver grain, then start the 90-day trial</td>
+  </tr>
+  <tr>
+    <td><b>Extraction fan not fitted</b></td>
+    <td>The local fan rule and the backend <code>/api/fan</code> endpoint work, but there is no hardware
+        to switch; the dashboard fan tile reads OFF</td>
+    <td>Install relay + fan on GPIO 26, then re-test the on/off thresholds</td>
+  </tr>
+  <tr>
+    <td>Poster placeholders (photo, QR)</td>
+    <td>The photo frame and QR square are marked placeholders</td>
+    <td>Drop in the site photo and a real QR (link to the repo / demo) before printing</td>
+  </tr>
+  <tr>
+    <td>Lint (4 errors) and typecheck (30 errors)</td>
+    <td>Coding-standard items only — no runtime effect</td>
+    <td>Finish the clean-up pass before submission</td>
+  </tr>
+  <tr>
+    <td>NDIR reference instrument</td>
+    <td>The proposal's validation plan compares the MQ-135 differential against an NDIR CO₂ reference</td>
+    <td>Borrow/hire for the trial period</td>
+  </tr>
+</table>
+
+<h3>8. Exam deliverables</h3>
+<table>
+  <tr><th style="width:30%">Deliverable</th><th style="width:44%">File</th><th style="width:26%">State</th></tr>
+  <tr><td>Research proposal</td><td>given at the start of the project</td><td><span class="pill ok">COMPLETE</span></td></tr>
+  <tr><td>Poster (A0)</td><td><code>docs/poster.pdf</code> · source <code>docs/poster.html</code> · notes <code>POSTER.md</code></td><td><span class="pill ok">READY</span></td></tr>
+  <tr><td>Systematic review manuscript</td><td><code>SYSTEMATIC_REVIEW.md</code> (PRISMA structure, 34-study template)</td><td><span class="pill wait">DRAFT — needs the 34 studies filled in</span></td></tr>
+  <tr><td>Prototype demo</td><td><code>DEMO_SCRIPT.md</code> (7-minute flow, Q&amp;A, grading map)</td><td><span class="pill ok">READY</span></td></tr>
+  <tr><td>Working prototype</td><td>firmware + backend + app (this report)</td><td><span class="pill ok">RUNNING</span></td></tr>
+  <tr><td>Build &amp; test report</td><td><code>docs/BUILD_REPORT.pdf</code> (this document)</td><td><span class="pill ok">COMPLETE</span></td></tr>
+  <tr><td>Project README</td><td><code>README.md</code></td><td><span class="pill ok">COMPLETE</span></td></tr>
+</table>
+
+<div class="sign">
+  <span>Maize EWS · Build &amp; Test Report · 27 November 2026</span>
+  <span>Mwiza Dorothy · Uganda Christian University · Faculty of Engineering &amp; Computing</span>
+</div>
+
+</body>
+</html>
