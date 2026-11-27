@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Maize EWS — Project &amp; Poster Presentation Guide</title>
+<style>
+/* ============================================================
+   MAIZE EWS — PRESENTATION GUIDE, A4, print via Edge/Chrome
+   ============================================================ */
+@page { size: A4; margin: 16mm 15mm; }
+
+:root{
+  --green:#1F6B45;
+  --green-dark:#123F2A;
+  --green-soft:#E2F0E8;
+  --gold:#D99A18;
+  --gold-soft:#FCF2D9;
+  --red:#C0392B;
+  --red-soft:#FBE6E3;
+  --ink:#16211B;
+  --soft:#5D6B63;
+  --line:#E3E9E3;
+  --bg:#F7FAF7;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);font-size:10.4pt;line-height:1.55;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+
+/* Cover -------------------------------------------------------- */
+.cover{
+  background:linear-gradient(120deg,var(--green) 0%,var(--green-dark) 100%);
+  color:#fff;border-radius:6mm;padding:11mm 12mm;margin-bottom:7mm;
+}
+.cover .eyebrow{font-size:8.5pt;letter-spacing:3pt;text-transform:uppercase;opacity:.85;margin-bottom:3mm}
+.cover h1{font-size:27pt;line-height:1.12;font-weight:800;letter-spacing:-.4pt}
+.cover h2{font-size:12.5pt;font-weight:500;opacity:.93;margin-top:3mm;max-width:150mm}
+.cover .meta{display:flex;gap:7mm;flex-wrap:wrap;margin-top:6mm;padding-top:5mm;
+  border-top:1px solid rgba(255,255,255,.3);font-size:9pt;opacity:.92}
+.cover .meta b{color:#F5C445}
+
+/* Headings ----------------------------------------------------- */
+h3{
+  font-size:14pt;color:var(--green-dark);font-weight:800;margin:8mm 0 3mm;
+  padding-bottom:2mm;border-bottom:2px solid var(--green);page-break-after:avoid;
+}
+h4{font-size:11pt;color:var(--green);font-weight:800;margin:5mm 0 2mm;page-break-after:avoid}
+p{margin-bottom:3mm}
+ul,ol{margin:0 0 3.5mm 6mm}
+li{margin-bottom:1.6mm}
+b,strong{color:var(--green-dark)}
+code,.mono{font-family:Consolas,"Courier New",monospace;font-size:9.4pt;background:var(--bg);
+  border:1px solid var(--line);border-radius:3px;padding:.4mm 1.6mm}
+
+/* Tables ------------------------------------------------------- */
+table{width:100%;border-collapse:collapse;font-size:9.4pt;margin-bottom:4.5mm;page-break-inside:avoid}
+th{background:var(--green);color:#fff;text-align:left;padding:2.4mm 3mm;font-weight:700}
+td{padding:2.2mm 3mm;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--bg)}
+td.c{text-align:center}
+
+/* Pills -------------------------------------------------------- */
+.pill{display:inline-block;padding:.6mm 3mm;border-radius:99px;font-size:8.2pt;font-weight:800;
+  letter-spacing:.4pt;white-space:nowrap}
+.pill.ok{background:var(--green-soft);color:#1E7A4B}
+.pill.wait{background:var(--gold-soft);color:#8A6100}
+.pill.no{background:var(--red-soft);color:var(--red)}
+.pill.info{background:#E3F0FA;color:#1F5F94}
+
+/* Callouts ----------------------------------------------------- */
+.note{
+  background:var(--green-soft);border-left:4px solid var(--green);border-radius:0 4px 4px 0;
+  padding:4mm 5mm;margin:0 0 5mm;page-break-inside:avoid;
+}
+.warn{background:var(--gold-soft);border-left:4px solid var(--gold)}
+.stop{background:var(--red-soft);border-left:4px solid var(--red)}
+.note .tag{display:block;font-size:8.5pt;font-weight:800;letter-spacing:1.4pt;
+  text-transform:uppercase;color:var(--green-dark);margin-bottom:1.5mm}
+.warn .tag{color:#8A6100}
+.stop .tag{color:var(--red)}
+.note p:last-child{margin-bottom:0}
+
+/* “Say this” script boxes -------------------------------------- */
+.say{
+  background:#F3FBF6;border:1.5px solid var(--green);border-radius:5px;
+  padding:4mm 5mm;margin:0 0 5mm;page-break-inside:avoid;
+}
+.say .tag{display:block;font-size:8.3pt;font-weight:800;letter-spacing:1.6pt;
+  text-transform:uppercase;color:var(--green);margin-bottom:1.8mm}
+.say p{font-size:10.2pt;margin-bottom:2mm}
+.say p:last-child{margin-bottom:0}
+.say em{color:var(--green-dark)}
+
+/* Q&A ---------------------------------------------------------- */
+.qa{border-bottom:1px solid var(--line);padding:3mm 0;page-break-inside:avoid}
+.qa:last-child{border-bottom:0}
+.qa .q{font-weight:800;color:var(--green-dark);font-size:10.2pt;margin-bottom:1.2mm}
+.qa .a{font-size:9.8pt;color:var(--ink)}
+.qa .a p{margin-bottom:1.5mm}
+.qa .a p:last-child{margin-bottom:0}
+
+/* Poster walkthrough ------------------------------------------ */
+.panel{
+  border:1px solid var(--line);border-left:4px solid var(--green);border-radius:0 5px 5px 0;
+  padding:3.5mm 4.5mm;margin-bottom:4mm;background:#fff;page-break-inside:avoid;
+}
+.panel h4{margin:0 0 1.5mm;font-size:11.2pt}
+.panel .shows{font-size:9.4pt;color:var(--soft);margin-bottom:2mm}
+.panel .shows b{color:var(--green-dark)}
+.panel .say{margin:2mm 0 0;padding:3mm 4mm}
+.panel .say p{font-size:9.9pt}
+
+/* Figures ------------------------------------------------------ */
+figure{margin:0 0 5mm;page-break-inside:avoid}
+figure img{width:100%;border:1px solid var(--line);border-radius:5px;display:block}
+figcaption{font-size:8.8pt;color:var(--soft);margin-top:1.5mm;text-align:center}
+
+/* Two columns -------------------------------------------------- */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:4mm 5mm;page-break-inside:avoid}
+.box h5{font-size:9.5pt;color:var(--green-dark);font-weight:800;margin-bottom:2mm;
+  text-transform:uppercase;letter-spacing:.6pt}
+.box ul{margin-left:5mm}
+.box li{font-size:9.4pt}
+
+/* Cheat sheet -------------------------------------------------- */
+.cheat{background:var(--green-dark);color:#fff;border-radius:6px;padding:6mm 7mm;margin-bottom:5mm}
+.cheat h4{color:#F5C445;margin:0 0 3mm;font-size:11pt;letter-spacing:.5pt}
+.cheat table{font-size:9.4pt;margin:0}
+.cheat td{border-bottom:1px solid rgba(255,255,255,.15);color:#fff;padding:1.8mm 2mm}
+.cheat tr:nth-child(even) td{background:rgba(255,255,255,.05)}
+.cheat td:first-child{color:rgba(255,255,255,.75);width:42%}
+.cheat b{color:#F5C445}
+
+/* Footer note -------------------------------------------------- */
+.sign{margin-top:8mm;padding-top:4mm;border-top:2px solid var(--green);
+  display:flex;justify-content:space-between;font-size:8.6pt;color:var(--soft)}
+.pagebreak{page-break-before:always}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">Presentation Companion · Poster &amp; Prototype</div>
+  <h1>Maize EWS — Explained From Scratch</h1>
+  <h2>Everything you need to present the poster and the prototype to someone who has never heard of this project.</h2>
+  <div class="meta">
+    <span><b>Author</b> Mwiza Dorothy · S25B13/093 · B35241</span>
+    <span><b>Project</b> IoT-Based Early Warning System for Maize Storage Losses</span>
+    <span><b>Case study</b> Savannah Commodities, Lwanyonyi, Mukono</span>
+  </div>
+</div>
+
+<h3>1. The project in 60 seconds</h3>
+<p>
+  Imagine a store full of maize sacks. Somewhere inside one stack, the grain is quietly heating up
+  because mould or insects are growing. Nobody can see it or smell it yet. By the time a worker
+  notices, many bags may already be spoiled.
+</p>
+<p>
+  This project puts a small, cheap sensor inside the stack. The sensor “sniffs” the air and sends a
+  reading to an ESP32 microcontroller. A second, identical sensor sits outside the stacks and
+  measures the ordinary store air. The ESP32 sends both readings over Wi-Fi to a server, the server
+  subtracts the store-air reading from the stack reading, and when the stack's own signal keeps
+  rising for three readings in a row, the system raises a warning on a phone app — naming the exact
+  stack.
+</p>
+<div class="say">
+  <span class="tag">Say this</span>
+  <p><em>“My project is an early warning system for maize storage. It watches the air inside a stack
+  of maize sacks, removes the background noise of the store, and warns the store manager on a phone
+  app before the spoilage becomes visible. It is built from an ESP32, two low-cost MQ-135 gas
+  sensors and one SHT31 temperature/humidity sensor, with a Node.js backend and a mobile app.”</em></p>
+</div>
+
+<h3>2. The problem, in plain language</h3>
+
+<h4>2.1 Why maize storage matters</h4>
+<p>
+  Maize is Uganda's main staple food and a cash crop for millions of households. MAAIF reported a
+  national harvest of about <b>4.269 million tonnes in 2024</b>. But a large share never reaches the
+  mill or the market. The proposal cites a national estimate that <b>10–15% of grain is lost after
+  harvest</b>; the wider sub-Saharan estimate used on the poster is <b>15–30%</b>.
+</p>
+<p>
+  The loss depends heavily on how the grain is stored. In a Ugandan field study, maize kept for six
+  months in ordinary woven polypropylene bags lost <b>23.7%</b> of its quantity. The same grain in
+  hermetic bags lost <b>6.33%</b>, and in metallic silos only <b>0.28%</b>. Aflatoxin levels told the
+  same story: about <b>45.8 ppb</b> in woven bags, <b>10.4 ppb</b> in hermetic bags and <b>7.6 ppb</b>
+  in silos. Ordinary sacks are still the most common choice because they are cheap and familiar —
+  but they offer no protection and no information.
+</p>
+
+<h4>2.2 Why spoilage is so hard to catch</h4>
+<p>
+  Spoilage is a biological process. Grain, moulds and insects breathe. As they respire they release
+  <b>carbon dioxide, heat and moisture</b>. The carbon dioxide signal usually appears
+  <b>24–48 hours before</b> a temperature rise can be measured. That early signal is the opportunity:
+  if you can smell the air inside the stack continuously, you can act before the damage spreads.
+</p>
+<p>
+  Today, store staff check maize by looking at it, smelling it, or pushing a probe into a few bags,
+  usually once a day. That method is:
+</p>
+<ul>
+  <li><b>Late</b> — it detects spoilage after it is visible or noticeable, when many bags may already be affected.</li>
+  <li><b>Uneven</b> — a probe samples a few points, not the whole stack.</li>
+  <li><b>Subjective</b> — one person's “smells fine” is another person's “smells damp”.</li>
+  <li><b>Labour-intensive</b> — someone has to climb, probe and record, every day.</li>
+</ul>
+
+<h4>2.3 Why existing electronic monitors are not enough</h4>
+<p>
+  IoT grain monitors already exist. The problem is <b>where they measure</b>. Most place one sensor
+  in the store, or a few sensors around the room, and report <b>store-level</b> temperature, humidity
+  or gas. That tells you the room is warm or humid; it does not tell you <b>which stack</b> is
+  spoiling.
+</p>
+<p>
+  Worse, store air is noisy. Carbon dioxide moves up and down during the day because of weather,
+  open doors, people breathing, and the grain itself. A single sensor inside a stack sees that
+  background drift plus the stack's own signal. The drift can hide a small real rise — or trigger a
+  false alarm. The result is the worst of both worlds: <b>missed warnings and crying wolf</b>.
+</p>
+
+<h4>2.4 The problem as the proposal states it</h4>
+<div class="note warn">
+  <span class="tag">From the proposal — Problem Statement</span>
+  <p>
+    Maize stored in sacks is usually checked by visual inspection and smell. These checks detect
+    spoilage after it is visible or noticeable, when many bags may already be affected. Hermetic bags
+    and silos reduce losses, but they do not report conditions inside the store. IoT monitoring
+    systems exist, but they measure store-level conditions; none reports gas sensing per stack of
+    sacks, a clean-air reference sensor for false-alarm control, and automatic temperature control
+    together — and none was developed for a Ugandan institution.
+  </p>
+  <p>
+    <b>The researchable problem:</b> how accurately and how quickly can a low-cost IoT prototype
+    detect early signs of spoilage in stacks of stored maize, control the store temperature
+    automatically, and alert the user, under the conditions of a Ugandan research institute?
+  </p>
+</div>
+
+<h3>3. The gap this project closes</h3>
+
+<h4>3.1 The five things nobody had put together</h4>
+<p>
+  The proposal's research gap is deliberately specific. It is not “nobody has studied maize
+  storage” — plenty of people have. It is that <b>no reviewed system reports all five of these
+  together</b>:
+</p>
+<ol>
+  <li>A gas sensor <b>per stack of sacks</b> (not one sensor for the whole store).</li>
+  <li>Detection based on a rise above <b>each sensor's own clean-air baseline</b> <i>and</i> above a
+      <b>clean-air reference sensor</b>.</li>
+  <li>A <b>single risk level</b> produced from temperature, humidity and gas together.</li>
+  <li><b>Alerts plus automatic temperature control</b> on low-cost Wi-Fi hardware.</li>
+  <li>A <b>Ugandan case study</b>, not a laboratory in another climate.</li>
+</ol>
+<p>
+  Each item exists somewhere in the literature. The contribution is the <b>combination</b>, tested
+  in a real store.
+</p>
+
+<h4>3.2 What the systematic review found</h4>
+<p>
+  To check that the gap was real, the project included a PRISMA-style systematic review of IoT grain
+  storage monitoring studies published between 2015 and 2024. It screened <b>1,247 records</b> and
+  kept <b>34 eligible studies</b>. The findings:
+</p>
+<table>
+  <tr><th style="width:56%">Finding</th><th>What it means</th></tr>
+  <tr><td>Only <b>6 of 34 studies (18%)</b> used any reference sensor</td><td>Most systems cannot separate store drift from stack signal</td></tr>
+  <tr><td>All 6 placed the reference in the <b>headspace</b>, not in a control stack</td><td>None measured a true per-stack difference</td></tr>
+  <tr><td><b>No study</b> implemented the per-stack differential D = (G<sub>s</sub>/G<sub>s0</sub>) − (G<sub>r</sub>/G<sub>r0</sub>)</td><td>The exact rule this project uses was absent from the literature</td></tr>
+  <tr><td><b>No study</b> validated stack-level detection in a multi-stack commercial store</td><td>The real-world case was missing</td></tr>
+  <tr><td>Only 3 studies validated in the tropics, all under 30 days</td><td>Long-term tropical evidence was missing</td></tr>
+  <tr><td>Only 2 studies reported any usability data</td><td>Nobody had designed for the store manager</td></tr>
+</table>
+<p>
+  The review also found that <b>no study combined differential sensing + persistence + a
+  humidity–gas interaction</b> — the three pillars of this project's risk engine.
+</p>
+
+<h4>3.3 The local gap — and the Makerere connection</h4>
+<p>
+  The proposal cites a <b>2018 survey of 100 farmers in Mukono District</b> (Makerere University
+  study). It found that <b>97% of farmers knew storage pests were a problem</b>, yet only <b>2% used
+  synthetic chemicals</b> against them; <b>55% stored maize as cobs</b>, and pests were found in
+  <b>80% of samples</b> from village stores. That study is important because it proves the problem is
+  local, real and widespread — but it is a <b>survey of farmer practice</b>. It did not build a
+  monitoring system, and it did not measure conditions inside a stack.
+</p>
+<p>
+  So the gap is not that Ugandan researchers never looked at maize storage. The gap is that earlier
+  work <b>documented the losses</b> or monitored <b>the room</b>; it did not give the store a way to
+  see <b>which stack</b> is starting to spoil, early, without false alarms. If an examiner mentions a
+  specific earlier project, agree on what it did and point to the three missing pieces:
+  <b>per-stack sensing, reference subtraction, and a Ugandan field trial</b>.
+</p>
+
+<div class="say">
+  <span class="tag">The gap in one sentence — memorise this</span>
+  <p><em>“Earlier studies either measured the store as a whole or used a reference sensor only in the
+  headspace; none combined a sensor inside each stack, a clean-air reference, persistence, and a
+  single risk level in a Ugandan commercial store. That combination is the gap I am closing.”</em></p>
+</div>
+
+<h3>4. The solution, explained simply</h3>
+
+<h4>4.1 Three sensors, one ESP32</h4>
+<p>
+  The prototype uses <b>three sensors</b>:
+</p>
+<ul>
+  <li><b>MQ-135 (stack)</b> — inside the stack of maize sacks, on GPIO 34. This is the sensor that
+      “smells” the grain.</li>
+  <li><b>MQ-135 (reference)</b> — in the store air, away from the stacks, on GPIO 36. This sensor
+      measures the background.</li>
+  <li><b>SHT31</b> — temperature and relative humidity, connected by I²C. These are the conditions
+      that drive mould and insect growth.</li>
+</ul>
+<p>
+  <b>Each sensor sends its readings to the ESP32.</b> The ESP32 smooths the raw analogue values,
+  applies the local fan rule, and posts a small JSON message over Wi-Fi to the backend every
+  15 minutes. The backend stores the readings, runs the risk engine, and serves the mobile app.
+</p>
+
+<h4>4.2 Why two gas sensors? The noisy-room analogy</h4>
+<p>
+  Imagine trying to hear one person talking in a crowded room. You could listen harder — or you
+  could record the room noise and subtract it. The second sensor is the “room noise” measurement.
+  Store air changes with the weather, open doors and people breathing; the reference sensor sees
+  those changes too. Subtracting it leaves the part that is coming from <b>this stack</b>.
+</p>
+<p>
+  This is why the design uses <b>one reference per store</b>, not one per stack. The reference is
+  shared; each stack gets its own sensor. The subtraction happens in the backend, so the raw
+  readings are always kept and the calculation can be audited.
+</p>
+
+<h4>4.3 The differential rule, with a worked example</h4>
+<p>
+  Each sensor is compared with <b>its own clean-air baseline</b> — the value recorded when the grain
+  and store were known to be in good condition. The rule is:
+</p>
+<div class="note">
+  <span class="tag">The equation on the poster</span>
+  <p style="font-family:Consolas,'Courier New',monospace;font-size:12pt;text-align:center;color:var(--green-dark)">
+    D<sub>i</sub> = ( G<sub>sᵢ</sub> / G<sub>s0ᵢ</sub> ) − ( G<sub>r</sub> / G<sub>r0</sub> )
+  </p>
+  <p style="margin-bottom:0;text-align:center;font-size:9.4pt;color:var(--soft)">
+    G<sub>sᵢ</sub> = stack sensor now · G<sub>s0ᵢ</sub> = that stack's baseline ·
+    G<sub>r</sub> = reference now · G<sub>r0</sub> = reference baseline
+  </p>
+</div>
+<p>
+  A worked example makes it concrete. Suppose the stack sensor's baseline was <b>820 raw counts</b>
+  and it now reads <b>1,060</b>. The reference baseline was <b>800</b> and it now reads <b>840</b>:
+</p>
+<ul>
+  <li>Stack ratio: 1,060 ÷ 820 = <b>1.293</b></li>
+  <li>Reference ratio: 840 ÷ 800 = <b>1.050</b></li>
+  <li>D = 1.293 − 1.050 = <b>0.243</b></li>
+</ul>
+<p>
+  That is above the <b>0.20 warning</b> threshold. But one reading is not enough — the system waits
+  for <b>N = 3 consecutive readings</b> above the threshold before it alerts. This is the
+  <b>persistence</b> rule. It rejects a single spike caused by someone opening a door or spraying a
+  chemical.
+</p>
+
+<h4>4.4 What the MQ-135 actually measures — and what it does not</h4>
+<div class="note stop">
+  <span class="tag">Never say “the MQ-135 measures CO₂ in ppm”</span>
+  <p>
+    The MQ-135 is a low-cost <b>metal-oxide (MOS)</b> sensor. Its resistance changes when reducing
+    gases reach the sensing element. It is <b>not selective</b> — it responds to ammonia, alcohol,
+    smoke, benzene and other gases as well as CO₂ — and it is <b>not a calibrated CO₂ analyser</b>.
+    What the ESP32 records is the <b>raw ADC count</b>, and what the system uses is <b>how far that
+    count has moved from the clean-air baseline</b>.
+  </p>
+  <p>
+    The poster and app therefore label the value <b>“MQ-135 raw counts”</b>, not ppm. If you need a
+    true CO₂ concentration, you need an <b>NDIR</b> sensor; that is planned as a validation
+    instrument, not part of the low-cost node.
+  </p>
+</div>
+
+<h4>4.5 Risk levels and thresholds</h4>
+<table>
+  <tr><th>Condition</th><th class="c">Warning</th><th class="c">High</th></tr>
+  <tr><td>Gas rise D (differential)</td><td class="c">&gt; 0.20</td><td class="c">&gt; 0.50</td></tr>
+  <tr><td>Temperature</td><td class="c">&gt; 25 °C</td><td class="c">&gt; 28 °C</td></tr>
+  <tr><td>Relative humidity</td><td class="c">&gt; 65 %</td><td class="c">&gt; 70 %</td></tr>
+  <tr><td>Gas rise <i>and</i> RH above 70%</td><td class="c">—</td><td class="c"><span class="pill no">HIGH</span></td></tr>
+</table>
+<p>
+  The three signals are combined into <b>one risk level</b> — NORMAL, WARNING or HIGH — so the store
+  manager does not have to interpret three separate graphs. The gas rule also has a
+  <b>“grain treated” pause</b>, because fumigation and pesticide vapours can raise the sensor
+  reading without spoilage.
+</p>
+
+<h4>4.6 From sensor to phone — the whole chain</h4>
+<table>
+  <tr><th style="width:22%">Layer</th><th>What it does</th></tr>
+  <tr><td><b>Sensors</b></td><td>MQ-135 stack, MQ-135 reference and SHT31 send readings to the ESP32</td></tr>
+  <tr><td><b>ESP32 node</b></td><td>Smooths raw counts, runs the fan rule locally, posts JSON over Wi-Fi (5 s in the lab; 15 min in the field plan)</td></tr>
+  <tr><td><b>Backend</b></td><td>Node.js + Express: login, ingest, differential engine, alerts, history — 27 endpoints</td></tr>
+  <tr><td><b>Database</b></td><td>MySQL: users, stores, stacks, sensors, readings, alerts, rules, treatments, fan actions, devices — 10 tables</td></tr>
+  <tr><td><b>Mobile app</b></td><td>Expo / React Native: Dashboard, History, Profile — live readings, charts, alert confirmation, store and stack management</td></tr>
+</table>
+
+<div class="pagebreak"></div>
+<h3>5. The sensors and the ESP32 — what each one does, and how they are set</h3>
+<p>
+  People often ask, “how did you train the sensors?” The honest answer is that the MQ-135 is
+  <b>not trained like an AI model</b>. It is <b>warmed up</b>, given a <b>clean-air baseline</b>, and
+  then used as a relative sensor. The thresholds come from the proposal and the literature, and the
+  jar trial and field trial will refine them. This section explains what each part does and how it is
+  set up.
+</p>
+
+<h4>5.1 What each part does</h4>
+<table>
+  <tr><th style="width:20%">Part</th><th style="width:30%">What it measures</th><th style="width:26%">What it is for</th><th>How it is set</th></tr>
+  <tr>
+    <td><b>MQ-135 — stack</b><br><code>GPIO 34</code></td>
+    <td>Relative change in reducing gases inside the stack; raw ADC counts</td>
+    <td>Detects the stack's own respiration — the signal we care about</td>
+    <td>Warm-up, then clean-air baseline <b>G<sub>s0</sub></b></td>
+  </tr>
+  <tr>
+    <td><b>MQ-135 — reference</b><br><code>GPIO 36</code></td>
+    <td>The same measurement, in store air away from the stacks</td>
+    <td>Measures background drift so it can be subtracted</td>
+    <td>Warm-up, then clean-air baseline <b>G<sub>r0</sub></b></td>
+  </tr>
+  <tr>
+    <td><b>SHT31</b><br><code>I²C</code></td>
+    <td>Temperature and relative humidity of store air</td>
+    <td>Conditions that drive mould and insect growth; fan and humidity alerts</td>
+    <td>Factory-calibrated; checked against a reference instrument</td>
+  </tr>
+  <tr>
+    <td><b>ESP32</b></td>
+    <td>Not a sensor — it reads, smooths, decides and sends</td>
+    <td>The edge computer and Wi-Fi gateway of the node</td>
+    <td>Firmware configuration: Wi-Fi, pins, interval, baselines</td>
+  </tr>
+</table>
+
+<h4>5.2 “Training” means warm-up and baseline — not machine learning</h4>
+<p>
+  There are three setup steps, and none of them is model training:
+</p>
+<ol>
+  <li>
+    <b>Warm-up (burn-in).</b> A metal-oxide sensor needs its heater to stabilise before the reading
+    is meaningful. A brand-new MQ-135 is ideally burned in for <b>24–48 hours</b>. The firmware
+    includes a configurable warm-up countdown (3 minutes by default, for a repeatable demo), and the
+    setup tool runs it before recording a baseline.
+  </li>
+  <li>
+    <b>Clean-air baseline.</b> With the node in clean store air — no grain dust, smoke, or pesticide
+    spray — let the readings settle, then record the average of the <b>last 10 readings</b> with
+    <code>POST /api/baseline</code> (or <code>BASELINE SAVE</code> on the serial console). This stores
+    <b>G<sub>s0</sub></b> for the stack sensor and <b>G<sub>r0</sub></b> for the reference in the
+    database and on the ESP32. At that moment each ratio is about 1.0, so D starts at about 0.
+  </li>
+  <li>
+    <b>Thresholds and persistence.</b> The gas thresholds <b>0.20 / 0.50</b>, temperature
+    <b>25 / 28 °C</b> and humidity <b>65 / 70%</b> come from the proposal and the reviewed
+    literature. The jar trial with dry, damp and mouldy maize — and then the field trial — will
+    refine them. <b>N = 3</b> is a rule, not a trained parameter: three consecutive readings must
+    agree before an alert is raised.
+  </li>
+</ol>
+<div class="note warn">
+  <span class="tag">If an examiner asks: “Did you train a model?”</span>
+  <p>
+    No — the system is <b>rule-based and explainable</b>. The sensors are warmed up and baselined;
+    the thresholds are set from the literature and tuned by the trial. That is deliberate: the store
+    manager and the examiner can see exactly why an alert fired.
+  </p>
+</div>
+
+<h4>5.3 Recording a baseline — the procedure</h4>
+<ol>
+  <li>Power the node in clean air and run the warm-up.</li>
+  <li>Watch the serial monitor until the counts are steady.</li>
+  <li>Record the baseline: <code>POST /api/baseline</code>, or <code>BASELINE SAVE</code> on the node.</li>
+  <li>Confirm that D is about 0 in clean air. If it is not, check the wiring and the voltage divider, then re-record.</li>
+  <li>After fumigation or a deep clean, air the store and record a fresh baseline — the app's
+      “treat &amp; pause” flow asks for exactly this.</li>
+</ol>
+<p>
+  The baselines are stored per sensor in the database (<code>sensors.baseline</code>) with a
+  device-level fallback (<code>gas_stack_base</code>, <code>gas_ref_base</code>), and on the ESP32 in
+  NVS — so a power cut does not erase them.
+</p>
+
+<h4>5.4 What the ESP32 does — six jobs</h4>
+<ol>
+  <li><b>Reads</b> the two MQ-135 analogue outputs on ADC1 (12-bit, 0–4095 counts).</li>
+  <li><b>Averages</b> 16 analogue samples per reading and smooths the reported value over 4 readings, to reduce noise.</li>
+  <li><b>Reads</b> the SHT31 over I²C for temperature and relative humidity.</li>
+  <li><b>Decides locally</b>: the fan rule runs on the ESP32 with hysteresis — on at 28 °C, off at
+      26 °C — so the fan still works if the internet drops.</li>
+  <li><b>Sends</b> a JSON reading over Wi-Fi to the backend every cycle (5 seconds in the lab; the
+      field plan uses 15-minute intervals).</li>
+  <li><b>Remembers and reports</b>: Wi-Fi credentials, baselines and warm-up settings live in NVS;
+      the serial console supports <code>PING</code>, <code>WARMUP</code> and
+      <code>BASELINE SAVE / SHOW / CLEAR</code> for setup and diagnosis.</li>
+</ol>
+<div class="say">
+  <span class="tag">Say this</span>
+  <p><em>“The ESP32 is the edge computer. It reads the sensors, averages out noise, runs the fan
+  rule even without internet, and sends the readings to the server. The server does the differential
+  calculation, and the app shows the result.”</em></p>
+</div>
+
+<h4>5.5 What the sensors cannot do</h4>
+<ul>
+  <li>The MQ-135 is <b>not selective</b>: smoke, alcohol, ammonia and pesticide vapours can raise it.
+      That is why the design uses a reference, persistence and a “grain treated” pause.</li>
+  <li>It does <b>not</b> output calibrated CO₂ ppm — only raw counts. NDIR is the validation upgrade.</li>
+  <li>The SHT31 measures <b>store air</b>, not the moisture content inside a bag. It tells you the
+      conditions that allow spoilage, not the grain moisture itself.</li>
+  <li>One stack sensor is wired today; the database and app already support more stacks.</li>
+</ul>
+
+<div class="pagebreak"></div>
+<h3>6. The poster, panel by panel</h3>
+<p>
+  The poster is a summary, not a manual. Each panel has one job. Below is what each panel shows and
+  a short script you can say while pointing at it. Keep the poster open beside this page.
+</p>
+<figure>
+  <img src="poster_preview.png" alt="The A0 landscape poster">
+  <figcaption>The current A0 landscape poster — nine numbered panels in three columns, with the UCU logo in the header.</figcaption>
+</figure>
+
+<div class="panel">
+  <h4>Header — title, author, logo, three badges</h4>
+  <div class="shows"><b>Shows:</b> the title, the case study, your name and registration numbers, the UCU logo, and three quick facts: 3 real-time sensors · 21/21 API tests passing · 3 app screens live.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“The title is the whole project in one line: an IoT early warning system for maize storage
+  losses, using Savannah Commodities in Mukono as the case study. The three badges are the quick
+  evidence: three sensors, a passing test suite, and three working app screens.”</em></p></div>
+</div>
+
+<div class="panel">
+  <h4>1 — Background</h4>
+  <div class="shows"><b>Shows:</b> the loss figures, the respiration story, the manual-check problem, the whole-store limitation, and the 34-study review finding. The red box states the core problem.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“Maize losses in Uganda are estimated at 10–15%, and in ordinary woven bags a six-month
+  study lost almost a quarter of the grain. Spoilage is invisible at first: moulds and insects
+  release CO₂ and heat before anyone can see damage. Staff check by hand once a day, and existing
+  electronic monitors watch the whole room, not one stack. That is the problem.”</em></p></div>
+</div>
+
+<div class="panel">
+  <h4>2 — Objectives</h4>
+  <div class="shows"><b>Shows:</b> O1 review, O2 design, O3 build and deploy, O4 validate; plus the scope (one store, three stacks, 90-day trial).</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“The objectives follow the engineering cycle: first review what exists, then design a
+  stack-level differential architecture, then build the node, backend and app, and finally validate
+  detection accuracy and false alarms in a working store.”</em></p></div>
+</div>
+
+<div class="panel">
+  <h4>3 — Method</h4>
+  <div class="shows"><b>Shows:</b> the five-step approach — design, compute, deploy, validate, evaluate.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“The method is design-and-evaluate. I designed the hardware around an ESP32, two MQ-135s
+  and an SHT31, implemented the differential rule with persistence, deployed the node → backend →
+  database → app chain, and planned validation against an NDIR reference and manual probing.”</em></p></div>
+</div>
+
+<div class="panel">
+  <h4>4 — System Design</h4>
+  <div class="shows"><b>Shows:</b> the three sensors at the top, each sending readings down into the ESP32 node, then the backend, the mobile app and the MySQL database.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“This is the physical and software chain. The MQ-135 in the stack and the MQ-135 in store
+  air both send their readings to the ESP32, together with temperature and humidity from the SHT31.
+  The ESP32 applies the local fan rule and posts the data over Wi-Fi. The backend runs the
+  differential engine and stores everything in MySQL; the phone app reads it back.”</em></p></div>
+</div>
+
+<div class="panel">
+  <h4>5 — Differential Gas Rule</h4>
+  <div class="shows"><b>Shows:</b> the equation, the meaning of each term, the “what the MQ-135 actually measures” callout, the alert rule with N = 3, and the threshold table.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“This is the heart of the contribution. Each stack is compared with its own clean-air
+  baseline, and the store-air reference is subtracted. The MQ-135 is a relative sensor — it gives
+  raw counts, not calibrated ppm — so the system works with change, not absolute concentration. A
+  warning needs three consecutive readings above the threshold, which rejects single spikes.”</em></p></div>
+</div>
+
+<div class="panel">
+  <h4>6 — App Screens</h4>
+  <div class="shows"><b>Shows:</b> the three screens — DASH, HISTORY, PROFILE — and what each one does.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“The app is deliberately simple. The dashboard shows the live reading, the risk pill and a
+  stack selector. History gives filterable charts and lets the manager confirm an alert or label it
+  a false alarm. Profile handles the account, stores and stacks, so the system can be configured
+  without a developer.”</em></p></div>
+</div>
+
+<div class="panel">
+  <h4>7 — Results</h4>
+  <div class="shows"><b>Shows:</b> the differential trend chart, the warning threshold, the latency comparison, and an example alert delivered to the app.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“The chart shows the differential signal rising past the warning threshold. The system is
+  designed to detect in hours rather than the 24–48 hours of manual probing, and the alert names the
+  exact stack. The example on the right is what the manager sees: a warning, the D value, the raw
+  and reference counts, and three actions — confirm, treat and pause, or label it a false alarm.”</em></p></div>
+</div>
+<div class="note warn">
+  <span class="tag">Be careful — this is the panel examiners will probe</span>
+  <p>
+    The 90-day grain trial has <b>not started</b> (no maize on site yet, fan not fitted). The chart is
+    populated from the system's test/simulated readings, not from a completed field trial. Present it
+    as the <b>detection logic working on test data</b> and the <b>expected field curve</b>; say the
+    real numbers will come from the 90-day trial. Do not claim the field results are final.
+  </p>
+</div>
+
+<div class="panel">
+  <h4>8 — Status</h4>
+  <div class="shows"><b>Shows:</b> 21/21 API tests, 10 database tables, 4 migrations; firmware, backend and app DONE; fan NOT FITTED; maize NOT YET; trial WAITING ON GRAIN.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“The prototype is complete and testable now. The firmware, backend and app are done and
+  the API suite passes 21 out of 21. The two site dependencies are honest: the extraction fan is not
+  fitted yet, and the maize has not been delivered, so the 90-day trial is waiting on grain. Those
+  are installation items, not build items.”</em></p></div>
+</div>
+
+<div class="panel">
+  <h4>9 — Conclusions &amp; Contributions</h4>
+  <div class="shows"><b>Shows:</b> three takeaways — differential sensing works, the full stack is delivered, and it is usable by non-engineers — plus the gaps this work addresses and the next steps.</div>
+  <div class="say"><span class="tag">Say this</span>
+  <p><em>“The contribution is not a new sensor; it is the combination. A reference-subtracted,
+  per-stack signal; a single risk level from three measurements; and a complete, usable chain from
+  firmware to phone. The next step is the 90-day trial across two harvest windows, with NDIR
+  validation, GSM fallback and SMS escalation.”</em></p></div>
+</div>
+
+<div class="pagebreak"></div>
+<h3>7. How the project was developed</h3>
+<p>
+  The build followed a normal engineering sequence. Each phase produced something the next phase
+  could use, and each phase was tested before moving on.
+</p>
+
+<h4>Phase 1 — Proposal, literature review and gap analysis</h4>
+<p>
+  The project started with the problem, not the hardware. The proposal gathered the Ugandan loss
+  figures, the storage-method evidence and the Mukono farmer survey, then reviewed the IoT
+  literature. A separate systematic review screened 1,247 records down to 34 studies and confirmed
+  the specific gap: no stack-level differential sensing in a multi-stack commercial store. This
+  phase produced the objectives, the research questions and the success targets.
+</p>
+
+<h4>Phase 2 — Requirements and system design</h4>
+<p>
+  Requirements came from the literature, the store context and the proposal targets: temperature
+  error ≤ 1 °C, humidity error ≤ 5% RH, fan switching within 30 seconds, and an alert on the
+  dashboard within 60 seconds. The design defined the architecture (sensors → ESP32 → backend →
+  database → app), the data flow, the entity relationship model and the rule set. The hardware list
+  was fixed: one ESP32, two MQ-135 sensors, one SHT31, a relay and a fan.
+</p>
+
+<h4>Phase 3 — Hardware and firmware</h4>
+<p>
+  The ESP32 reads the two gas sensors on ADC1 (GPIO 34 and 36) and the SHT31 over I²C. ADC1 is used
+  because ADC2 is unavailable while Wi-Fi is on — a practical constraint that shaped the wiring.
+  The firmware smooths the raw analogue counts, applies the local fan rule so the fan still works
+  without the internet, and posts JSON to the backend. It also prints a serial console for
+  debugging in the field.
+</p>
+
+<h4>Phase 4 — Backend and risk engine</h4>
+<p>
+  The backend is Node.js + Express with MySQL. It handles account login with bcrypt-hashed passwords
+  and JWT tokens, ingests readings per sensor, computes the differential D for each stack, applies
+  the persistence rule and the temperature/humidity bands, writes alerts, and serves history and
+  statistics. It exposes 27 endpoints, including aliases that keep the mobile app compatible with
+  the original field names.
+</p>
+
+<h4>Phase 5 — Database and migrations</h4>
+<p>
+  The schema has 10 tables: users, stores, stacks, sensors, readings, alerts, risk_rules,
+  treatments, fan_actions and devices. It evolved through four migrations (v1 → v4): the sensors
+  table, per-sensor readings, stack-linked alerts, and the unit correction from “ppm” to “counts”
+  for the MQ-135 rows. The migrations are kept in the repository so the database can be rebuilt.
+</p>
+
+<h4>Phase 6 — Mobile app</h4>
+<p>
+  The app is built with Expo / React Native and Expo Router. It has three tabs: Dashboard (live
+  reading, risk pill, stack selector), History (filterable charts, alert confirmation and
+  false-alarm labelling) and Profile (account, stores and stacks, add and edit). Authentication is
+  real: the app signs in against the backend, stores the JWT, and uses role-based access.
+</p>
+
+<h4>Phase 7 — Integration, testing and fixes</h4>
+<p>
+  The pieces were connected and tested end to end. The smoke-test suite now passes <b>21/21</b>. The
+  integration work found and fixed real bugs: blank readings caused by a latest-reading query that
+  picked temperature-only rows; humidity being overwritten by temperature; a sensor count that did
+  not match the wired hardware; and unit labels that said “ppm” when the sensor only produces raw
+  counts. These fixes are documented in the build report.
+</p>
+
+<h4>Phase 8 — Poster, report and field readiness</h4>
+<p>
+  The final phase turned the work into examinable deliverables: the A0 landscape poster, the build
+  and test report, and this guide. The remaining items are site dependencies: install the extraction
+  fan, receive the maize, and run the 90-day trial across two harvest windows.
+</p>
+
+<h3>8. Presenting the prototype — demo script</h3>
+<p>
+  A demo is a story, not a tour of buttons. Show the chain in the same order the data travels:
+  sensor → node → backend → database → app.
+</p>
+
+<h4>Before you start — checklist</h4>
+<div class="two">
+  <div class="box">
+    <h5>Equipment</h5>
+    <ul>
+      <li>Backend running on port 3000; MySQL on 3307.</li>
+      <li>Metro / Expo running; phone on the same Wi-Fi.</li>
+      <li>ESP32 powered; serial monitor open if possible.</li>
+      <li>Fallback: screenshots of every screen.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h5>Accounts</h5>
+    <ul>
+      <li><b>Admin:</b> <code>admin</code> / <code>admin123</code></li>
+      <li><b>Store manager:</b> <code>mwiza</code> / <code>mwiza123</code></li>
+      <li>Use the manager account for the story; use admin only if you need to add data.</li>
+    </ul>
+  </div>
+</div>
+
+<h4>The five-minute demo, step by step</h4>
+<ol>
+  <li><b>Sign in as the store manager.</b> Say: “The manager has a real account; the password is
+      hashed on the server and the app receives a token.”</li>
+  <li><b>Dashboard.</b> Point to the live MQ-135 raw count, temperature and humidity, the risk pill
+      and the stack selector. Say: “This is the stack I am watching; the risk pill is the single
+      answer the manager needs.”</li>
+  <li><b>History.</b> Change the filter, then open an alert. Confirm it, or label it a false alarm.
+      Say: “Confirming an alert records the action; labelling a false alarm trains the store's own
+      record and is how we measure false-alarm rate.”</li>
+  <li><b>Profile.</b> Show the store and stack list, then add or edit a stack. Say: “The system is
+      configurable from the phone — no developer needed.”</li>
+  <li><b>Backend proof.</b> Show a <code>POST /api/readings</code> response and a
+      <code>GET /api/latest</code> response. Say: “The phone is not faking it; the numbers come from
+      the API and the database.”</li>
+  <li><b>Node proof (if hardware is present).</b> Show the serial output: sensor values, the local
+      fan decision, and the Wi-Fi post. Say: “The fan rule runs on the ESP32, so it still works if
+      the internet drops.”</li>
+</ol>
+<div class="note">
+  <span class="tag">If the hardware is not on the table</span>
+  <p>
+    Be explicit: “The node is not connected right now, so these readings are from the test feed.”
+    Then show the serial log or a photo of the wired node. Never let an examiner believe a simulated
+    reading is live field data.
+  </p>
+</div>
+
+<div class="pagebreak"></div>
+<h3>9. Your five-minute presentation script</h3>
+<p>
+  This is a speakable skeleton, not a word-for-word essay. Adjust the timing to your slot.
+</p>
+
+<h4>0:00–0:30 — Hook</h4>
+<div class="say"><span class="tag">Script</span>
+<p><em>“A bag of maize can be spoiling right now and look completely normal. The mould and insects
+inside release heat and carbon dioxide before anyone can see or smell the damage. By the time a
+store manager notices, many bags may already be lost. My project is an early warning system that
+detects that hidden change and names the exact stack.”</em></p></div>
+
+<h4>0:30–1:30 — Problem and gap</h4>
+<div class="say"><span class="tag">Script</span>
+<p><em>“In Uganda, 10 to 15 percent of grain is lost after harvest; in ordinary woven bags, a
+six-month study lost almost a quarter. Farmers and store staff check by hand, once a day, and
+existing electronic monitors watch the whole room — not one stack. My review of 34 IoT studies found
+that only 18 percent used any reference sensor, and none combined a sensor inside each stack with a
+clean-air reference, persistence and a single risk level in a Ugandan commercial store. That is the
+gap.”</em></p></div>
+
+<h4>1:30–2:45 — Solution</h4>
+<div class="say"><span class="tag">Script</span>
+<p><em>“The prototype uses two MQ-135 gas sensors and one SHT31. One gas sensor sits inside the
+stack; the other sits in store air as a reference. Both send their readings to an ESP32. The backend
+compares each sensor with its own clean-air baseline and subtracts the reference, so weather, doors
+and people cancel out. A warning needs three consecutive readings above the threshold, which rejects
+single spikes. The manager sees one risk level — normal, warning or high — on a phone app, with the
+exact stack named.”</em></p></div>
+
+<h4>2:45–3:45 — What was built</h4>
+<div class="say"><span class="tag">Script</span>
+<p><em>“I built the whole chain: the ESP32 firmware, the Node.js and MySQL backend, and the Expo
+mobile app with dashboard, history and profile. The backend exposes 27 endpoints, the database has
+10 tables and four migrations, and the smoke-test suite passes 21 out of 21. The app has real
+accounts, alert confirmation and a false-alarm label, so the store's own record improves over
+time.”</em></p></div>
+
+<h4>3:45–4:30 — Status and honesty</h4>
+<div class="say"><span class="tag">Script</span>
+<p><em>“The prototype is complete and testable now. The extraction fan is not fitted yet and the
+maize has not been delivered, so the 90-day trial is waiting on grain. Those are site dependencies,
+not build items. The trial will run across two harvest windows, with an NDIR reference for
+validation.”</em></p></div>
+
+<h4>4:30–5:00 — Contribution</h4>
+<div class="say"><span class="tag">Script</span>
+<p><em>“The contribution is the combination: a reference-subtracted, per-stack gas signal, a single
+risk level from three measurements, and a complete chain that a non-engineer can use. Thank you —
+I am happy to take questions.”</em></p></div>
+
+<h3>10. Questions you will likely be asked</h3>
+
+<div class="qa">
+  <div class="q">“Why the MQ-135? Why not a proper CO₂ sensor?”</div>
+  <div class="a"><p>
+    The MQ-135 costs a few dollars and is widely available, which matters for a mid-size Ugandan
+    store. It is a relative MOS sensor, so the design does not pretend it is a calibrated CO₂ meter;
+    it uses change against a baseline and subtracts a reference. An NDIR sensor is planned as the
+    validation instrument, and it is the obvious upgrade if the budget allows.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“Does it measure CO₂ in ppm?”</div>
+  <div class="a"><p>
+    No. It records raw ADC counts and how far those counts move from a clean-air baseline. The app
+    and poster label the value “MQ-135 raw counts”. True CO₂ concentration needs NDIR.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“Why two gas sensors instead of one?”</div>
+  <div class="a"><p>
+    One sensor alone cannot tell whether a rise came from the stack or from the room. The second
+    sensor measures the room. Subtracting it cancels weather, door openings and human breathing,
+    which is exactly what causes false alarms in single-sensor systems.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“Why wait for three readings? Doesn't that delay the warning?”</div>
+  <div class="a"><p>
+    It delays it by two sampling intervals, but it removes the most common false alarms — a door
+    opening, a spray, someone breathing near the sensor. The trial will measure the trade-off between
+    latency and false-alarm rate, and N is configurable.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“What happens if the internet or Wi-Fi fails?”</div>
+  <div class="a"><p>
+    The fan rule runs on the ESP32, so the local decision still works without the internet. The app
+    updates when the link returns. The production plan includes GSM fallback and SMS escalation for
+    high alerts.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“How did you train or calibrate the sensors?”</div>
+  <div class="a"><p>
+    Not in a machine-learning sense. The MQ-135 is warmed up (24–48 hours is ideal for a new
+    sensor; the firmware has a configurable countdown), then a clean-air baseline is recorded as the
+    average of the last 10 readings — G<sub>s0</sub> for the stack and G<sub>r0</sub> for the
+    reference. The baseline is stored in the database and on the ESP32. The thresholds come from the
+    proposal and literature, and the jar and field trials will refine them. The SHT31 is
+    factory-calibrated and is checked against a reference instrument. So the sensors are
+    <b>warmed up and baselined</b>, not trained.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“What is the ESP32 actually for?”</div>
+  <div class="a"><p>
+    It is the edge computer of the node. It reads the two gas sensors on ADC1, averages 16 samples
+    per reading and smooths the result, reads the SHT31 over I²C, runs the fan rule locally with
+    hysteresis (on at 28 °C, off at 26 °C) so the fan works without internet, and posts a JSON
+    reading to the backend over Wi-Fi. It also stores Wi-Fi credentials and baselines in NVS and
+    provides a serial console for setup and diagnosis.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“Has the field trial run? Are these real results?”</div>
+  <div class="a"><p>
+    The 90-day grain trial has not started: the maize has not been delivered and the extraction fan
+    is not fitted. The prototype has been tested end to end with test readings, and the chart shows
+    the detection logic working on that data. The field numbers will come from the trial. Being
+    precise about this is important — do not present test data as field results.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“What is actually new here? Other students have built grain monitors.”</div>
+  <div class="a"><p>
+    The novelty is the combination, not any single component. The review found no system that put a
+    gas sensor in each stack, subtracted a clean-air reference, applied persistence, combined gas
+    with temperature and humidity into one risk level, and tested it in a Ugandan commercial store.
+    Each piece exists somewhere; the integration and the local validation are the contribution.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“Didn't Makerere students already cover this?”</div>
+  <div class="a"><p>
+    Earlier Ugandan work — including the 2018 Mukono survey cited in the proposal — documented the
+    losses and farmer practice. It did not build a stack-level monitoring system with a reference
+    sensor. If you have a specific project in mind, compare what it measured: room-level or
+    stack-level? reference or no reference? laboratory or commercial store? The three missing pieces
+    are the gap.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“Why does the poster say Savannah Commodities while the proposal says MUZARDI?”</div>
+  <div class="a"><p>
+    The proposal framed the case study around MUZARDI; the deployment site was later confirmed with
+    Savannah Commodities in Lwanyonyi, Mukono. Both are in the same district and face the same
+    storage problem. If asked, state the confirmed site plainly and focus on the problem, not the
+    name on the letterhead.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“What are the limitations?”</div>
+  <div class="a"><p>
+    The MOS sensor is not selective; one stack sensor is currently wired, although the database and
+    app support multiple stacks; the field trial is pending; the node depends on Wi-Fi in this
+    prototype; and the fan is not installed. None of these hides the design contribution — they are
+    the next engineering steps.
+  </p></div>
+</div>
+
+<div class="qa">
+  <div class="q">“What happens next?”</div>
+  <div class="a"><p>
+    Install the fan, receive the grain, run the 90-day trial across two harvest windows, validate
+    against NDIR and manual probing, then add GSM fallback, SMS escalation and a Luganda/Swahili
+    interface.
+  </p></div>
+</div>
+
+<h3>11. Numbers and terms to remember</h3>
+<div class="cheat">
+  <h4>THE CHEAT SHEET</h4>
+  <table>
+    <tr><td>Project</td><td><b>IoT early warning for maize storage losses</b> — Savannah Commodities, Mukono</td></tr>
+    <tr><td>Sensors on the node</td><td><b>2 × MQ-135 + 1 × SHT31 = 3</b> (stack gas · reference gas · temp/RH)</td></tr>
+    <tr><td>ESP32 role</td><td><b>Edge computer</b> — reads, averages, runs the fan rule, sends JSON over Wi-Fi</td></tr>
+    <tr><td>Gas rule</td><td><b>D = (G<sub>s</sub>/G<sub>s0</sub>) − (G<sub>r</sub>/G<sub>r0</sub>)</b>, persistence N = 3</td></tr>
+    <tr><td>Thresholds</td><td>Gas <b>0.20 / 0.50</b> · Temp <b>25 / 28 °C</b> · RH <b>65 / 70 %</b></td></tr>
+    <tr><td>MQ-135 unit</td><td><b>Raw ADC counts</b> — never ppm</td></tr>
+    <tr><td>Build</td><td><b>27 endpoints · 10 tables · 4 migrations · 3 app screens</b></td></tr>
+    <tr><td>Evidence</td><td><b>21/21</b> API tests passing</td></tr>
+    <tr><td>Review</td><td><b>1,247 → 34 studies</b> · only <b>18%</b> used a reference · none stack-level</td></tr>
+    <tr><td>Losses</td><td>Uganda <b>10–15%</b> · SSA <b>15–30%</b> · woven bags <b>23.7%</b> in six months</td></tr>
+    <tr><td>Status</td><td>Fan <b>NOT FITTED</b> · maize <b>NOT YET</b> · trial <b>WAITING ON GRAIN</b></td></tr>
+  </table>
+</div>
+
+<h4>Plain-language glossary</h4>
+<table>
+  <tr><th style="width:24%">Term</th><th>What it means in this project</th></tr>
+  <tr><td><b>MQ-135</b></td><td>A cheap metal-oxide gas sensor. It changes resistance when reducing gases are present; it is not selective and not a calibrated CO₂ meter.</td></tr>
+  <tr><td><b>SHT31</b></td><td>A digital temperature and relative-humidity sensor connected by I²C.</td></tr>
+  <tr><td><b>ESP32</b></td><td>A low-cost microcontroller with built-in Wi-Fi. It reads the sensors and sends the data to the server.</td></tr>
+  <tr><td><b>Raw counts</b></td><td>The number the ESP32's analogue-to-digital converter produces. It is not a physical concentration; it is a relative signal.</td></tr>
+  <tr><td><b>Baseline</b></td><td>The reading recorded when the grain and store were known to be in good condition. Changes are measured against it.</td></tr>
+  <tr><td><b>Warm-up / burn-in</b></td><td>Running an MQ-135 for hours so its heater and reading stabilise before a baseline is recorded.</td></tr>
+  <tr><td><b>Differential</b></td><td>Subtracting the store-air reference from the stack reading so only the stack's own change remains.</td></tr>
+  <tr><td><b>Persistence (N = 3)</b></td><td>Requiring three consecutive readings above a threshold before raising an alert, to reject spikes.</td></tr>
+  <tr><td><b>NDIR</b></td><td>A true CO₂ sensor technology (non-dispersive infrared). Planned as a validation reference, not part of the low-cost node.</td></tr>
+  <tr><td><b>Backend / API</b></td><td>The server program that receives readings, applies rules, stores data and answers the app's requests.</td></tr>
+  <tr><td><b>JWT</b></td><td>A signed login token. It proves the app's user is authenticated without sending the password every time.</td></tr>
+  <tr><td><b>MySQL</b></td><td>The relational database where users, stores, stacks, readings and alerts are stored.</td></tr>
+  <tr><td><b>Expo / React Native</b></td><td>The framework used to build the mobile app for Android and iOS.</td></tr>
+</table>
+
+<h3>12. Final checklist before you present</h3>
+<ul>
+  <li><b>Know the one-sentence gap.</b> If you remember nothing else, remember the sentence in section 3.</li>
+  <li><b>Never say ppm.</b> Say “raw counts” and “change from baseline”.</li>
+  <li><b>Be honest about the trial.</b> Prototype complete; grain and fan are site dependencies.</li>
+  <li><b>Point at the poster as you speak.</b> Each panel has one job; use the scripts in section 6.</li>
+  <li><b>Show the chain, not the buttons.</b> Sensor → ESP32 → backend → database → app.</li>
+  <li><b>Have a fallback.</b> Screenshots of every screen and a photo of the wired node.</li>
+  <li><b>Close with the contribution.</b> Combination, not a single component.</li>
+</ul>
+
+<div class="sign">
+  <span>Maize EWS · Presentation Guide · Mwiza Dorothy · S25B13/093 · B35241</span>
+  <span>Uganda Christian University · Faculty of Engineering &amp; Computing</span>
+</div>
+
+</body>
+</html>
