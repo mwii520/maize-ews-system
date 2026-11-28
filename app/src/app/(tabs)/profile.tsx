@@ -26,7 +26,7 @@ import { ScreenHeader } from '../../components/Header';
 import { Card, EmptyState, InfoRow, SectionTitle, StatTile } from '../../components/Card';
 import { Banner, Button, Field } from '../../components/Fields';
 import { Sheet, SheetActions } from '../../components/Sheet';
-import { COLORS, FONT, RADIUS, SHADOW } from '../../theme';
+import { COLORS, FONT, RADIUS } from '../../theme';
 
 const ROLE_LABEL = {
   ADMIN: 'Administrator',
@@ -70,7 +70,12 @@ export default function ProfileScreen() {
     }
   }, [session, server]);
 
-  React.useEffect(() => { load(false); }, [load]);
+  React.useEffect(() => {
+    // Initial/profile refresh on mount and account/server change.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (session) void load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session, server]);
 
   /* ---- open editors ---- */
 
@@ -249,6 +254,10 @@ export default function ProfileScreen() {
           <InfoRow label="Role" value={roleLabel} />
           <InfoRow label="Phone" value={(data && data.user && data.user.phone) || 'Not set'} />
           <InfoRow
+            label="Location"
+            value={(data && data.user && data.user.location) || 'Not set'}
+          />
+          <InfoRow
             label="Member since"
             value={(data && data.user && data.user.created_at)
               ? new Date(data.user.created_at).toLocaleDateString() : '—'}
@@ -261,6 +270,17 @@ export default function ProfileScreen() {
         </Card>
 
         {/* the stores and their stacks */}
+        {user && user.role === 'ADMIN' ? (
+          <Card style={s.adminNote}>
+            <Ionicons name="people-outline" size={20} color={COLORS.primary} />
+            <Text style={s.adminNoteText}>
+              You are signed in as administrator. The Clients tab shows every
+              registered store manager, their store counts and their risk.
+              This profile only lists stores owned by the admin account.
+            </Text>
+          </Card>
+        ) : null}
+
         <SectionTitle
           title={`Stores (${(stores && stores.total_stores) ?? 0})`}
           action="+ Add store"
@@ -502,6 +522,11 @@ const s = StyleSheet.create({
   },
 
   store: { marginBottom: 14 },
+  adminNote: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 10,
+    marginTop: 16, marginBottom: 4,
+  },
+  adminNoteText: { ...FONT.small, color: COLORS.textSoft, flex: 1, lineHeight: 18 },
   storeHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   storeName: { ...FONT.h3, fontSize: 17, color: COLORS.text },
   storeMeta: { ...FONT.small, color: COLORS.textSoft, marginTop: 3 },

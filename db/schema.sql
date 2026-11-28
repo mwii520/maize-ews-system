@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS users (
   full_name     VARCHAR(120) NULL,
   role          ENUM('ADMIN','STORE_MANAGER','OBSERVER') NOT NULL DEFAULT 'STORE_MANAGER',
   phone         VARCHAR(20)  NULL,              -- for SMS escalation, optional
+  location      VARCHAR(160) NULL,              -- where the account is based
   is_active     TINYINT(1)   NOT NULL DEFAULT 1,
   created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -50,11 +51,16 @@ CREATE TABLE IF NOT EXISTS users (
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS stores (
   store_id   INT AUTO_INCREMENT PRIMARY KEY,
+  user_id    INT NULL,                          -- owner account
   name       VARCHAR(120) NOT NULL,
   location   VARCHAR(160) NULL,                 -- Lwanyonyi, Mukono
   company    VARCHAR(120) NULL,                 -- Savannah Commodities
   capacity_bags INT       NULL,
-  created_at TIMESTAMP   DEFAULT CURRENT_TIMESTAMP
+  created_at TIMESTAMP   DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_store_user
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+    ON DELETE CASCADE,
+  KEY idx_store_user (user_id)
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

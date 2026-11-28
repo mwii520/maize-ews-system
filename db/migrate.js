@@ -36,6 +36,7 @@ const FILES = [
   'migrate_v1_to_v2.sql',
   'migrate_v2_to_v3.sql',
   'migrate_v3_to_v4.sql',
+  'migrate_v5_users_stores.sql',
 ];
 
 async function main() {

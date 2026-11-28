@@ -12,6 +12,7 @@ import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useActiveAlertCount } from '../../data';
+import { useSession } from '../../ctx';
 import { COLORS, FONT } from '../../theme';
 
 const ICONS = {
@@ -22,6 +23,8 @@ const ICONS = {
 
 export default function TabsLayout() {
   const activeAlerts = useActiveAlertCount();
+  const { user } = useSession();
+  const isAdmin = !!user && user.role === 'ADMIN';
 
   return (
     <Tabs
@@ -38,16 +41,21 @@ export default function TabsLayout() {
         },
         tabBarLabelStyle: { ...FONT.tiny, marginTop: 2 },
         tabBarIcon: ({ color, focused }) => {
-          const [on, off] = ICONS[route.name] || ICONS.index;
+          const [on, off] = route.name === 'index' && isAdmin
+            ? ['people', 'people-outline']
+            : ICONS[route.name] || ICONS.index;
           return <Ionicons name={focused ? on : off} size={23} color={color} />;
         },
       })}
     >
-      <Tabs.Screen name="index" options={{ title: 'Dashboard' }} />
+      <Tabs.Screen
+        name="index"
+        options={{ title: isAdmin ? 'Clients' : 'Dashboard' }}
+      />
       <Tabs.Screen
         name="history"
         options={{
-          title: 'History',
+          title: isAdmin ? 'All history' : 'History',
           tabBarBadge: activeAlerts || undefined,
           tabBarBadgeStyle: { backgroundColor: COLORS.high, fontSize: 11 },
         }}

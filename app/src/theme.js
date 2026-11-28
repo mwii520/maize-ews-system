@@ -37,6 +37,7 @@ export const RISK = {
   NORMAL: { color: COLORS.normal, label: 'Normal', soft: '#E4F3EB' },
   WARNING: { color: COLORS.warning, label: 'Warning', soft: '#FCF2D9' },
   HIGH: { color: COLORS.high, label: 'High', soft: '#FBE6E3' },
+  NO_DATA: { color: COLORS.textFaint, label: 'No data', soft: '#EEF1EE' },
 };
 
 export const STATUS = {

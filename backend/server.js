@@ -15,6 +15,7 @@
  *   POST /api/baseline            record clean-air baseline from last 10
  *   POST /api/baseline/set        set baseline directly (simulator)
  *   GET  /api/latest              latest reading
+ *   GET  /api/latest/stacks       latest reading for every stack
  *   GET  /api/alerts              recent alerts (?status=ACTIVE|CONFIRMED|FALSE_ALARM)
  *   POST /api/alerts/resolve      mark CONFIRMED or FALSE_ALARM
  *   GET  /api/fan                 fan action log
@@ -32,14 +33,23 @@
  *   POST /api/auth/login          sign in, returns a JWT
  *   GET  /api/auth/me             the signed-in user
  *   GET  /api/profile             user + store/stack/alert counts
- *   GET  /api/history             readings over time (?limit&risk&from&to)
- *   GET  /api/stores              stores, each with its stacks
+ *   GET  /api/history             readings over time (?limit&risk&from&to&stack_id&active_only=1)
+ *   GET  /api/stores              stores owned by the signed-in account
  *   POST /api/stores              add a store
  *   PUT  /api/stores/:id          rename / move a store
  *   DELETE /api/stores/:id        remove a store (its stacks go too)
  *   POST /api/stores/:id/stacks   add a stack to a store
  *   PUT  /api/stacks/:id          edit a stack
  *   DELETE /api/stacks/:id        remove a stack
+ *
+ * Administrator only
+ *   GET  /api/admin/clients       every client, their store counts and risk
+ *   GET  /api/admin/clients/:id   one client's monitoring record
+ *
+ * Registration accepts location, stores and stacks, so a new account
+ * starts with the stores and stacks the person says they have. The
+ * admin's client view is built from users/stores/stacks/readings and
+ * works even when the admin owns no store.
  *
  * Public routes (no token) are listed in PUBLIC_ROUTES below: the
  * device ingest path and the read-only status the built-in browser
@@ -91,7 +101,7 @@ const PUBLIC_ROUTES = [
   // liveness probe
   ['GET', /^\/api\/health$/],
   // read-only status shown by backend/public/index.html
-  ['GET', /^\/api\/(latest|alerts|fan|rules)$/],
+  ['GET', /^\/api\/(latest(\/stacks)?|alerts|fan|rules)$/],
 ];
 const isPublic = (method, p) =>
   PUBLIC_ROUTES.some(([m, re]) => m === method && re.test(p));
@@ -111,11 +121,28 @@ function requireAuth(req, res, next) {
 }
 
 /* Applied before the routes so no endpoint is forgotten.
-   req.url is stripped of the "/api" mount prefix, so match on
-   originalUrl instead. */
+   Public endpoints still parse a token when one is present, so a
+   signed-in manager gets only their own stores' data while the public
+   status page (no token) keeps working. */
+function tokenFrom(req) {
+  const header = req.headers.authorization || '';
+  if (header.startsWith('Bearer ')) return header.slice(7);
+  return typeof req.query.token === 'string' ? req.query.token : '';
+}
+
+function optionalAuth(req, res, next) {
+  const token = tokenFrom(req);
+  if (token) {
+    try { req.user = jwt.verify(token, JWT_SECRET); } catch (e) { /* public */ }
+  }
+  next();
+}
+
 app.use('/api', (req, res, next) => {
   const p = req.originalUrl.split('?')[0];
-  return isPublic(req.method, p) ? next() : requireAuth(req, res, next);
+  return isPublic(req.method, p)
+    ? optionalAuth(req, res, next)
+    : requireAuth(req, res, next);
 });
 
 const issueToken = (u) => jwt.sign(
@@ -124,16 +151,20 @@ const issueToken = (u) => jwt.sign(
 
 const publicUser = (u) => ({
   user_id: u.user_id, username: u.username, full_name: u.full_name,
-  role: u.role, phone: u.phone, created_at: u.created_at,
+  role: u.role, phone: u.phone, location: u.location, created_at: u.created_at,
 });
 
 const USERNAME_RE = /^[A-Za-z0-9_.-]{3,60}$/;
 
-/* Create an account. Passwords are bcrypt-hashed, never stored plain. */
+/* Create an account. Passwords are bcrypt-hashed, never stored plain.
+   The account is created with the stores and stacks the person says
+   they have, so the admin sees real counts immediately. */
 app.post('/api/auth/register', async (req, res) => {
+  let conn;
   try {
+    const b = req.body || {};
     const { username = '', password = '', full_name = null,
-            phone = null, role = 'STORE_MANAGER' } = req.body || {};
+            phone = null, role = 'STORE_MANAGER' } = b;
     if (!USERNAME_RE.test(username))
       return res.status(400).json({
         error: 'Username must be 3-60 characters: letters, numbers, . _ -' });
@@ -149,19 +180,58 @@ app.post('/api/auth/register', async (req, res) => {
           error: 'An administrator already exists. Ask them to create admin accounts.' });
     }
 
+    const location = clean(b.location, 160);
+    const storeCount = role === 'ADMIN'
+      ? 0
+      : (b.stores === undefined ? 1 : Number(b.stores));
+    const stackCount = role === 'ADMIN'
+      ? 0
+      : (b.stacks === undefined ? 1 : Number(b.stacks));
+    if (!Number.isInteger(storeCount) || storeCount < 0 || storeCount > 100)
+      return res.status(400).json({ error: 'Number of stores must be a whole number from 0 to 100.' });
+    if (!Number.isInteger(stackCount) || stackCount < 0 || stackCount > 2000)
+      return res.status(400).json({ error: 'Number of stacks must be a whole number from 0 to 2000.' });
+    if (stackCount > 0 && storeCount === 0)
+      return res.status(400).json({ error: 'Add at least one store if you have stacks.' });
+
     const hash = await bcrypt.hash(password, 10);
-    const [r] = await pool.query(
-      `INSERT INTO users (username, password_hash, full_name, phone, role)
-       VALUES (?,?,?,?,?)`,
-      [username, hash, full_name, phone, role]);
-    const [[u]] = await pool.query('SELECT * FROM users WHERE user_id=?',
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+
+    const [r] = await conn.query(
+      `INSERT INTO users (username, password_hash, full_name, phone, location, role)
+       VALUES (?,?,?,?,?,?)`,
+      [username, hash, full_name, phone, location, role]);
+
+    const storeIds = [];
+    for (let i = 0; i < storeCount; i += 1) {
+      const [sr] = await conn.query(
+        'INSERT INTO stores (user_id, name, location) VALUES (?,?,?)',
+        [r.insertId, `Store ${i + 1}`, location]);
+      storeIds.push(sr.insertId);
+    }
+    for (let i = 0; i < stackCount; i += 1) {
+      await conn.query(
+        'INSERT INTO stacks (store_id, label, grain_type) VALUES (?,?,?)',
+        [storeIds[i % storeIds.length], `Stack ${i + 1}`, 'maize']);
+    }
+
+    await conn.commit();
+    const [[u]] = await conn.query('SELECT * FROM users WHERE user_id=?',
                                    [r.insertId]);
-    res.status(201).json({ token: issueToken(u), user: publicUser(u) });
+    res.status(201).json({
+      token: issueToken(u),
+      user: publicUser(u),
+      counts: { stores: storeCount, stacks: stackCount },
+    });
   } catch (e) {
+    if (conn) await conn.rollback();
     if (e.code === 'ER_DUP_ENTRY')
       return res.status(409).json({ error: 'That username is already taken.' });
     console.error(e);
     res.status(500).json({ error: e.message });
+  } finally {
+    if (conn) conn.release();
   }
 });
 
@@ -199,23 +269,29 @@ app.get('/api/auth/me', async (req, res) => {
 /* ------------------------------------------------------------------ */
 /* Stores and stacks (profile: how many of each)                       */
 /* ------------------------------------------------------------------ */
-async function storeList() {
+/* Every account only ever sees its own stores here. The administrator
+   gets the cross-client view from /api/admin/clients instead, so an
+   admin with no store of their own still has an empty, working
+   profile rather than every client's data mixed into it. */
+async function storeList(req) {
+  const args = [req.user.sub];
   const [stores] = await pool.query(
-    `SELECT s.*,
+    `SELECT s.*, u.username AS owner_username, u.full_name AS owner_name,
             (SELECT COUNT(*) FROM stacks  st WHERE st.store_id = s.store_id) AS stack_count,
             (SELECT COUNT(*) FROM devices d WHERE d.store_id = s.store_id)   AS device_count
        FROM stores s
-      ORDER BY s.name`);
+       LEFT JOIN users u ON u.user_id = s.user_id
+      WHERE s.user_id = ?
+      ORDER BY s.name`, args);
   const [stacks] = await pool.query(
-    'SELECT * FROM stacks ORDER BY store_id, label');
-  const [[totals]] = await pool.query(
-    `SELECT (SELECT COUNT(*) FROM stores) AS stores,
-            (SELECT COUNT(*) FROM stacks) AS stacks,
-            (SELECT COUNT(*) FROM devices) AS devices`);
+    `SELECT st.*
+       FROM stacks st JOIN stores s ON s.store_id = st.store_id
+      WHERE s.user_id = ?
+      ORDER BY st.store_id, st.label`, args);
   return {
-    total_stores: totals.stores,
-    total_stacks: totals.stacks,
-    total_devices: totals.devices,
+    total_stores: stores.length,
+    total_stacks: stacks.length,
+    total_devices: stores.reduce((n, s) => n + (s.device_count || 0), 0),
     stores: stores.map(s => ({
       ...s,
       stacks: stacks.filter(st => st.store_id === s.store_id),
@@ -223,8 +299,28 @@ async function storeList() {
   };
 }
 
+async function storeForUser(req, storeId) {
+  const [[store]] = await pool.query(
+    'SELECT * FROM stores WHERE store_id=?', [+storeId]);
+  if (!store) return { error: 'Store not found.', status: 404 };
+  if (store.user_id !== req.user.sub)
+    return { error: 'This store belongs to another account.', status: 403 };
+  return { store };
+}
+
+async function stackForUser(req, stackId) {
+  const [[row]] = await pool.query(
+    `SELECT st.*, s.user_id
+       FROM stacks st JOIN stores s ON s.store_id = st.store_id
+      WHERE st.stack_id=?`, [+stackId]);
+  if (!row) return { error: 'Stack not found.', status: 404 };
+  if (row.user_id !== req.user.sub)
+    return { error: 'This stack belongs to another account.', status: 403 };
+  return { stack: row };
+}
+
 app.get('/api/stores', async (req, res) => {
-  try { res.json(await storeList()); }
+  try { res.json(await storeList(req)); }
   catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -238,39 +334,49 @@ app.post('/api/stores', async (req, res) => {
     const b = req.body || {};
     if (!clean(b.name, 120))
       return res.status(400).json({ error: 'A store name is required.' });
+    const ownerId = req.user.role === 'ADMIN' && b.user_id
+      ? +b.user_id : req.user.sub;
     const [r] = await pool.query(
-      'INSERT INTO stores (name, location, company, capacity_bags) VALUES (?,?,?,?)',
-      [clean(b.name, 120), clean(b.location, 160), clean(b.company, 120),
-       asInt(b.capacity_bags)]);
-    res.status(201).json({ ok: true, store_id: r.insertId, ...(await storeList()) });
+      `INSERT INTO stores (user_id, name, location, company, capacity_bags)
+       VALUES (?,?,?,?,?)`,
+      [ownerId, clean(b.name, 120), clean(b.location, 160),
+       clean(b.company, 120), asInt(b.capacity_bags)]);
+    res.status(201).json({ ok: true, store_id: r.insertId,
+                           ...(await storeList(req)) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.put('/api/stores/:id', async (req, res) => {
   try {
+    const found = await storeForUser(req, req.params.id);
+    if (found.error)
+      return res.status(found.status).json({ error: found.error });
     const b = req.body || {};
-    const [r] = await pool.query(
+    await pool.query(
       `UPDATE stores SET name=COALESCE(?,name), location=COALESCE(?,location),
               company=COALESCE(?,company), capacity_bags=COALESCE(?,capacity_bags)
         WHERE store_id=?`,
       [clean(b.name, 120), clean(b.location, 160), clean(b.company, 120),
        asInt(b.capacity_bags), +req.params.id]);
-    if (!r.affectedRows) return res.status(404).json({ error: 'Store not found.' });
-    res.json({ ok: true, ...(await storeList()) });
+    res.json({ ok: true, ...(await storeList(req)) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.delete('/api/stores/:id', async (req, res) => {
   try {
-    const [r] = await pool.query('DELETE FROM stores WHERE store_id=?',
-                                 [+req.params.id]);
-    if (!r.affectedRows) return res.status(404).json({ error: 'Store not found.' });
-    res.json({ ok: true, ...(await storeList()) });
+    const found = await storeForUser(req, req.params.id);
+    if (found.error)
+      return res.status(found.status).json({ error: found.error });
+    await pool.query('DELETE FROM stores WHERE store_id=?', [+req.params.id]);
+    res.json({ ok: true, ...(await storeList(req)) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
 app.post('/api/stores/:id/stacks', async (req, res) => {
   try {
+    const found = await storeForUser(req, req.params.id);
+    if (found.error)
+      return res.status(found.status).json({ error: found.error });
     const b = req.body || {};
     if (!clean(b.label, 60))
       return res.status(400).json({ error: 'A stack label is required.' });
@@ -279,7 +385,8 @@ app.post('/api/stores/:id/stacks', async (req, res) => {
        VALUES (?,?,?,?,?)`,
       [+req.params.id, clean(b.label, 60), clean(b.grain_type, 40) || 'maize',
        asInt(b.bag_count), b.is_control ? 1 : 0]);
-    res.status(201).json({ ok: true, stack_id: r.insertId, ...(await storeList()) });
+    res.status(201).json({ ok: true, stack_id: r.insertId,
+                           ...(await storeList(req)) });
   } catch (e) {
     if (e.code === 'ER_DUP_ENTRY')
       return res.status(409).json({ error: 'That stack already exists in the store.' });
@@ -289,15 +396,17 @@ app.post('/api/stores/:id/stacks', async (req, res) => {
 
 app.put('/api/stacks/:id', async (req, res) => {
   try {
+    const found = await stackForUser(req, req.params.id);
+    if (found.error)
+      return res.status(found.status).json({ error: found.error });
     const b = req.body || {};
-    const [r] = await pool.query(
+    await pool.query(
       `UPDATE stacks SET label=COALESCE(?,label), grain_type=COALESCE(?,grain_type),
               bag_count=COALESCE(?,bag_count), is_control=COALESCE(?,is_control)
         WHERE stack_id=?`,
       [clean(b.label, 60), clean(b.grain_type, 40), asInt(b.bag_count),
        b.is_control === undefined ? null : (b.is_control ? 1 : 0), +req.params.id]);
-    if (!r.affectedRows) return res.status(404).json({ error: 'Stack not found.' });
-    res.json({ ok: true, ...(await storeList()) });
+    res.json({ ok: true, ...(await storeList(req)) });
   } catch (e) {
     if (e.code === 'ER_DUP_ENTRY')
       return res.status(409).json({ error: 'That stack already exists in the store.' });
@@ -307,10 +416,11 @@ app.put('/api/stacks/:id', async (req, res) => {
 
 app.delete('/api/stacks/:id', async (req, res) => {
   try {
-    const [r] = await pool.query('DELETE FROM stacks WHERE stack_id=?',
-                                 [+req.params.id]);
-    if (!r.affectedRows) return res.status(404).json({ error: 'Stack not found.' });
-    res.json({ ok: true, ...(await storeList()) });
+    const found = await stackForUser(req, req.params.id);
+    if (found.error)
+      return res.status(found.status).json({ error: found.error });
+    await pool.query('DELETE FROM stacks WHERE stack_id=?', [+req.params.id]);
+    res.json({ ok: true, ...(await storeList(req)) });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -321,14 +431,25 @@ app.get('/api/profile', async (req, res) => {
   try {
     const u = await currentUser(req);
     if (!u) return res.status(401).json({ error: 'Account not found.' });
-    const summary = await storeList();
+    const summary = await storeList(req);
+    const admin = req.user.role === 'ADMIN';
+    const scope = admin ? '' : 'WHERE s.user_id=?';
+    const args = admin ? [] : [req.user.sub];
     const [[alertCounts]] = await pool.query(
-      `SELECT SUM(status='ACTIVE') AS active,
-              SUM(status='CONFIRMED') AS confirmed,
-              SUM(status='FALSE_ALARM') AS false_alarms,
-              COUNT(*) AS total FROM alerts`);
+      `SELECT SUM(a.status='ACTIVE') AS active,
+              SUM(a.status='CONFIRMED') AS confirmed,
+              SUM(a.status='FALSE_ALARM') AS false_alarms,
+              COUNT(*) AS total
+         FROM alerts a
+         JOIN stacks st ON st.stack_id = a.stack_id
+         JOIN stores s  ON s.store_id  = st.store_id
+         ${scope}`, args);
     const [[readingCount]] = await pool.query(
-      'SELECT COUNT(*) AS n, MAX(recorded_at) AS last_at FROM readings');
+      `SELECT COUNT(*) AS n, MAX(r.recorded_at) AS last_at
+         FROM readings r
+         JOIN stacks st ON st.stack_id = r.stack_id
+         JOIN stores s  ON s.store_id  = st.store_id
+         ${scope}`, args);
     res.json({
       user: publicUser(u),
       counts: {
@@ -341,6 +462,155 @@ app.get('/api/profile', async (req, res) => {
       },
       stores: summary.stores,
     });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+/* ------------------------------------------------------------------ */
+/* Admin monitoring: every client, their stores and their risk         */
+/* ------------------------------------------------------------------ */
+function requireAdmin(req, res, next) {
+  if (!req.user || req.user.role !== 'ADMIN')
+    return res.status(403).json({ error: 'Administrator access required.' });
+  next();
+}
+
+async function clientOverview() {
+  const rank = { NO_DATA: -1, NORMAL: 0, WARNING: 1, HIGH: 2 };
+  const worse = (a, b) => (rank[b] > rank[a] ? b : a);
+
+  const [users] = await pool.query(
+    `SELECT user_id, username, full_name, phone, location, role,
+            is_active, created_at
+       FROM users
+      WHERE role <> 'ADMIN'
+      ORDER BY created_at DESC`);
+  const [stores] = await pool.query(
+    `SELECT store_id, user_id, name, location, company
+       FROM stores WHERE user_id IS NOT NULL`);
+  const [stacks] = await pool.query(
+    'SELECT stack_id, store_id, label, bag_count FROM stacks');
+  const [devices] = await pool.query(
+    'SELECT device_id, store_id FROM devices WHERE store_id IS NOT NULL');
+  const [latest] = await pool.query(
+    `SELECT r.stack_id, r.risk_level, r.recorded_at
+       FROM readings r
+       JOIN (SELECT r2.stack_id, MAX(r2.reading_id) AS mid
+               FROM readings r2
+               JOIN sensors sn
+                 ON sn.sensor_id = r2.sensor_id AND sn.is_active = 1
+              WHERE r2.stack_id IS NOT NULL AND r2.gas_stack IS NOT NULL
+              GROUP BY r2.stack_id) l ON l.mid = r.reading_id`);
+  const [active] = await pool.query(
+    `SELECT stack_id, COUNT(*) AS n
+       FROM alerts WHERE status='ACTIVE' GROUP BY stack_id`);
+
+  const stacksByStore = new Map();
+  for (const st of stacks) {
+    if (!stacksByStore.has(st.store_id)) stacksByStore.set(st.store_id, []);
+    stacksByStore.get(st.store_id).push(st);
+  }
+  const latestByStack = new Map(latest.map(r => [r.stack_id, r]));
+  const activeByStack = new Map(active.map(r => [r.stack_id, +r.n]));
+  const devicesByStore = new Map();
+  for (const d of devices) {
+    devicesByStore.set(d.store_id, (devicesByStore.get(d.store_id) || 0) + 1);
+  }
+
+  const storesByUser = new Map();
+  const storeCards = stores.map((s) => {
+    const storeStacks = stacksByStore.get(s.store_id) || [];
+    let risk = 'NO_DATA';
+    let last = null;
+    let activeAlerts = 0;
+    for (const st of storeStacks) {
+      const r = latestByStack.get(st.stack_id);
+      if (r) {
+        risk = worse(risk, r.risk_level);
+        if (!last || new Date(r.recorded_at) > new Date(last))
+          last = r.recorded_at;
+      }
+      activeAlerts += activeByStack.get(st.stack_id) || 0;
+    }
+    const card = {
+      store_id: s.store_id,
+      user_id: s.user_id,
+      name: s.name,
+      location: s.location,
+      company: s.company,
+      stack_count: storeStacks.length,
+      device_count: devicesByStore.get(s.store_id) || 0,
+      active_alerts: activeAlerts,
+      last_reading_at: last,
+      risk_level: risk,
+    };
+    if (!storesByUser.has(s.user_id)) storesByUser.set(s.user_id, []);
+    storesByUser.get(s.user_id).push(card);
+    return card;
+  });
+
+  const clients = users.map((u) => {
+    const userStores = storesByUser.get(u.user_id) || [];
+    const storeCount = userStores.length;
+    const stackCount = userStores.reduce((n, s) => n + s.stack_count, 0);
+    const deviceCount = userStores.reduce((n, s) => n + s.device_count, 0);
+    const activeAlerts = userStores.reduce((n, s) => n + s.active_alerts, 0);
+    let risk = 'NO_DATA';
+    let last = null;
+    for (const s of userStores) {
+      risk = worse(risk, s.risk_level);
+      if (s.last_reading_at && (!last
+          || new Date(s.last_reading_at) > new Date(last)))
+        last = s.last_reading_at;
+    }
+    return {
+      user_id: u.user_id,
+      username: u.username,
+      full_name: u.full_name,
+      phone: u.phone,
+      location: u.location,
+      role: u.role,
+      is_active: !!u.is_active,
+      created_at: u.created_at,
+      store_count: storeCount,
+      stack_count: stackCount,
+      device_count: deviceCount,
+      active_alerts: activeAlerts,
+      last_reading_at: last,
+      risk_level: risk,
+      stores: userStores.sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  });
+
+  clients.sort((a, b) =>
+    rank[b.risk_level] - rank[a.risk_level]
+    || b.active_alerts - a.active_alerts
+    || String(a.full_name || a.username)
+      .localeCompare(String(b.full_name || b.username)));
+
+  return {
+    totals: {
+      clients: clients.length,
+      stores: storeCards.length,
+      stacks: storeCards.reduce((n, s) => n + s.stack_count, 0),
+      active_alerts: storeCards.reduce((n, s) => n + s.active_alerts, 0),
+      high_risk: clients.filter(c => c.risk_level === 'HIGH').length,
+      warning: clients.filter(c => c.risk_level === 'WARNING').length,
+    },
+    clients,
+  };
+}
+
+app.get('/api/admin/clients', requireAdmin, async (req, res) => {
+  try { res.json(await clientOverview()); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get('/api/admin/clients/:id', requireAdmin, async (req, res) => {
+  try {
+    const data = await clientOverview();
+    const client = data.clients.find(c => c.user_id === +req.params.id);
+    if (!client) return res.status(404).json({ error: 'Client not found.' });
+    res.json({ client });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
@@ -359,12 +629,24 @@ app.get('/api/history', async (req, res) => {
     const to = req.query.to ? new Date(req.query.to) : null;
     if ((req.query.from && isNaN(from)) || (req.query.to && isNaN(to)))
       return res.status(400).json({ error: 'from/to must be a date the server understands' });
+    const stackId = req.query.stack_id ? +req.query.stack_id : null;
+    if (req.query.stack_id && (!Number.isInteger(stackId) || stackId < 1))
+      return res.status(400).json({ error: 'stack_id must be a positive whole number' });
 
     const where = [];
     const args = [];
     if (risk) { where.push('risk_level=?'); args.push(risk); }
     if (from && !isNaN(from)) { where.push('recorded_at>=?'); args.push(from); }
     if (to && !isNaN(to)) { where.push('recorded_at<=?'); args.push(to); }
+    if (stackId) { where.push('r.stack_id=?'); args.push(stackId); }
+    if (req.query.active_only === '1') {
+      where.push('r.sensor_id IN (SELECT sensor_id FROM sensors WHERE is_active=1)');
+    }
+    if (req.user.role !== 'ADMIN') {
+      where.push('r.stack_id IN (SELECT st.stack_id FROM stacks st'
+               + ' JOIN stores s ON s.store_id = st.store_id WHERE s.user_id=?)');
+      args.push(req.user.sub);
+    }
     const sql = (extra) =>
       'SELECT r.*, d.name AS device,'
       + ' r.gas_stack AS co2_ppm, r.temperature AS temperature_c,'
@@ -376,7 +658,7 @@ app.get('/api/history', async (req, res) => {
       sql(' ORDER BY r.reading_id DESC LIMIT ? OFFSET ?'),
       [...args, limit, offset]);
     const [[{ total }]] = await pool.query(
-      'SELECT COUNT(*) AS total FROM readings'
+      'SELECT COUNT(*) AS total FROM readings r JOIN devices d USING(device_id)'
       + (where.length ? ' WHERE ' + where.join(' AND ') : ''), args);
 
     res.json({ rows, total, limit, offset,
@@ -710,8 +992,50 @@ app.post('/api/baseline/set', async (req, res) => {
 /* ------------------------------------------------------------------ */
 /* Readings / alerts / fan                                              */
 /* ------------------------------------------------------------------ */
+/* The newest full reading for every stack, not just the newest one in
+   the whole database. The dashboard needs this so tapping Stack A,
+   Stack B or Control shows that stack's own values instead of the
+   same global latest reading for every chip. */
+app.get('/api/latest/stacks', async (req, res) => {
+  try {
+    const mine = req.user && req.user.role !== 'ADMIN';
+    const scope = mine
+      ? ' AND r.stack_id IN (SELECT st.stack_id FROM stacks st'
+        + ' JOIN stores s ON s.store_id = st.store_id WHERE s.user_id=?)'
+      : '';
+    const args = mine ? [req.user.sub] : [];
+    const [rows] = await pool.query(
+      `SELECT r.*, d.name AS device,
+              r.gas_stack           AS co2_ppm,
+              r.temperature         AS temperature_c,
+              r.humidity            AS humidity_rh,
+              d.gas_stack_base, d.gas_stack2_base, d.gas_ref_base
+         FROM readings r
+         JOIN devices d USING(device_id)
+         JOIN (SELECT r2.stack_id, MAX(r2.reading_id) AS mid
+                 FROM readings r2
+                 JOIN sensors sn2
+                   ON sn2.sensor_id = r2.sensor_id AND sn2.is_active = 1
+                WHERE r2.stack_id IS NOT NULL AND r2.gas_stack IS NOT NULL
+                GROUP BY r2.stack_id) l ON l.mid = r.reading_id
+        WHERE 1=1${scope}
+        ORDER BY r.stack_id`, args);
+    res.json(rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 app.get('/api/latest', async (req, res) => {
   try {
+    /* A signed-in manager only sees a reading from one of their own
+       stacks. The public status page (no token) still gets the newest
+       reading overall, and the administrator sees every client. */
+    const mine = req.user && req.user.role !== 'ADMIN';
+    const scope = mine
+      ? ' AND r.stack_id IN (SELECT st.stack_id FROM stacks st'
+        + ' JOIN stores s ON s.store_id = st.store_id WHERE s.user_id=?)'
+      : '';
+    const args = mine ? [req.user.sub] : [];
+
     /* Prefer the newest full stack reading (carries gas, temp, humidity
        and the risk verdict together). Fall back to the very latest row
        so an empty store still answers instead of null. */
@@ -721,17 +1045,22 @@ app.get('/api/latest', async (req, res) => {
               r.temperature         AS temperature_c,
               r.humidity            AS humidity_rh,
               d.gas_stack_base, d.gas_stack2_base, d.gas_ref_base
-         FROM readings r JOIN devices d USING(device_id)
-        WHERE r.stack_id IS NOT NULL AND r.gas_stack IS NOT NULL
-        ORDER BY r.reading_id DESC LIMIT 1`);
+         FROM readings r
+         JOIN devices d USING(device_id)
+         JOIN sensors sn ON sn.sensor_id = r.sensor_id AND sn.is_active = 1
+        WHERE r.stack_id IS NOT NULL AND r.gas_stack IS NOT NULL${scope}
+        ORDER BY r.reading_id DESC LIMIT 1`, args);
     if (row) return res.json(row);
     const [[any]] = await pool.query(
       `SELECT r.*, d.name AS device,
               r.gas_stack   AS co2_ppm,
               r.temperature AS temperature_c,
               r.humidity    AS humidity_rh
-         FROM readings r JOIN devices d USING(device_id)
-        ORDER BY r.reading_id DESC LIMIT 1`);
+         FROM readings r
+         JOIN devices d USING(device_id)
+         JOIN sensors sn ON sn.sensor_id = r.sensor_id AND sn.is_active = 1
+        WHERE 1=1${scope}
+        ORDER BY r.reading_id DESC LIMIT 1`, args);
     res.json(any || null);
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
@@ -740,13 +1069,21 @@ app.get('/api/alerts', async (req, res) => {
   try {
     const status = req.query.status;
     const limit = Math.min(100, +(req.query.limit || 20));
+    const mine = req.user && req.user.role !== 'ADMIN';
+    const where = [];
+    const args = [];
+    if (status) { where.push('a.status=?'); args.push(status); }
+    if (mine) {
+      where.push('a.stack_id IN (SELECT st.stack_id FROM stacks st'
+               + ' JOIN stores s ON s.store_id = st.store_id WHERE s.user_id=?)');
+      args.push(req.user.sub);
+    }
     let sql = `SELECT a.*, d.name AS device,
                        u.username AS resolved_by_name
                   FROM alerts a
                   JOIN devices d USING(device_id)
              LEFT JOIN users u ON u.user_id = a.resolved_by`;
-    const args = [];
-    if (status) { sql += ' WHERE a.status=?'; args.push(status); }
+    if (where.length) sql += ' WHERE ' + where.join(' AND ');
     sql += ' ORDER BY a.alert_id DESC LIMIT ?';
     args.push(limit);
     const [rows] = await pool.query(sql, args);

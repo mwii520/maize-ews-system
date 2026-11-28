@@ -12,11 +12,11 @@ Mwiza Dorothy — S25B13/093 — B35241 — Uganda Christian University
 
 | Folder | What it is |
 |---|---|
-| `firmware/maize_ews_node/` | ESP32 firmware (DevKit / WROOM-32). SHT31 temperature + humidity, **dual MQ-135** (stack + reference), local fan rule, Wi-Fi uplink, serial configuration console. |
+| `firmware/maize_ews_node/` | ESP32 firmware (DevKit / WROOM-32). **One SHT31 per room** for temperature + humidity (shared by stacks in that room), **dual MQ-135** (stack + reference), local fan rule, Wi-Fi uplink, serial configuration console. |
 | `tools/configure_sensors.py` | Sensor configuration wizard (run on laptop with ESP32 plugged in). |
 | `backend/` | **Node.js + Express API** with JWT auth, per-stack differential gas logic, stores/stacks CRUD, alerts with resolution audit trail. |
-| `db/` | MySQL schemas & migrations: `schema_v1.sql` (prototype), `schema.sql` (9-table target), `migrate_v1_to_v2.sql` (treatment pause), `migrate_v2_to_v3.sql` (users/stores/stacks), `migrate_v3_to_v4.sql` (sensors table). |
-| `app/` | **Expo Router / React Native** mobile app — Dashboard (live sparklines), History (charts + alert log), Profile (account + stores/stacks editor). |
+| `db/` | MySQL schemas & migrations: `schema_v1.sql` (prototype), `schema.sql` (target), `migrate_v1_to_v2.sql` (treatment pause), `migrate_v2_to_v3.sql` (users/stores/stacks), `migrate_v3_to_v4.sql` (sensors table), `migrate_v5_users_stores.sql` (store ownership + account location). |
+| `app/` | **Expo Router / React Native** mobile app — Dashboard (live sparklines), History (charts + alert log), Profile (account + stores/stacks editor), and an **ADMIN-only client monitoring** home screen. |
 | `docs/` | Supporting documents (now includes `POSTER.md`, `SYSTEMATIC_REVIEW.md`, `DEMO_SCRIPT.md`). |
 
 ---
@@ -118,6 +118,7 @@ This applies:
 2. `migrate_v1_to_v2.sql` — treatments (fumigation pause)
 3. `migrate_v2_to_v3.sql` — **users, stores, stacks** (accounts + store hierarchy)
 4. `migrate_v3_to_v4.sql` — **sensors table** (per-stack MQ-135 + reference)
+5. `migrate_v5_users_stores.sql` — **store ownership + account location** (multi-user layer)
 
 ### Backend dependencies
 
@@ -142,15 +143,21 @@ node server.js
 #### Auth (Bearer token in Authorization header)
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/auth/register` | Create account (admin blocked after first) |
+| POST | `/api/auth/register` | Create account with location, number of stores and stacks (admin blocked after first) |
 | POST | `/api/auth/login` | Sign in → returns JWT |
 | GET | `/api/auth/me` | Current user |
-| GET | `/api/profile` | User + store/stack/alert/reading counts |
+| GET | `/api/profile` | User + own store/stack/alert/reading counts |
+
+#### Administrator monitoring (ADMIN token required)
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/admin/clients` | Every client, location, store/stack counts and aggregate risk |
+| GET | `/api/admin/clients/:id` | One client's monitoring record |
 
 #### Stores & Stacks (requires token)
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/stores` | All stores with nested stacks |
+| GET | `/api/stores` | The signed-in account's stores with nested stacks |
 | POST | `/api/stores` | Add store |
 | PUT | `/api/stores/:id` | Rename/move store |
 | DELETE | `/api/stores/:id` | Delete store (cascades stacks) |
@@ -259,10 +266,10 @@ Scan QR with **Expo Go** (phone must be on same Wi-Fi as laptop).
 ```
 src/app/
 ├── _layout.tsx           # Root Stack + SessionProvider + Protected routes
-├── sign-in.tsx           # Login / Register + server address
+├── sign-in.tsx           # Login / Register + location, stores, stacks + server address
 └── (tabs)/
-    ├── _layout.tsx       # 3 tabs: Dashboard | History | Profile
-    ├── index.tsx         # Dashboard (live CO₂, sparklines, stack selector)
+    ├── _layout.tsx       # 3 tabs: Dashboard/Clients | History | Profile
+    ├── index.tsx         # ADMIN client monitor, otherwise live dashboard
     ├── history.tsx       # Readings charts + Alert log (resolve buttons)
     └── profile.tsx       # Account + Stores/Stacks CRUD + server config
 ```
@@ -271,10 +278,11 @@ src/app/
 
 | Screen | Key Features |
 |---|---|
-| **Sign In** | JWT login/register, server address config, demo accounts hint |
+| **Sign In** | JWT login/register, location + store/stack counts on sign-up, server address config, demo accounts hint |
 | **Dashboard** | Gradient header, risk headline, stack chips, 4 metric tiles, CO₂ sparkline, active alerts |
+| **Clients (ADMIN)** | Client totals, stores/stacks/active alerts, one card per account with location, store count, stack count and risk; expandable store list |
 | **History** | Segmented: Readings (filterable sparklines, stat tiles, list) / Alerts (full log, resolve buttons) |
-| **Profile** | Avatar, summary grid (stores/stacks/devices/readings), account details, store cards with nested stacks, **+Add store**, **+Add stack**, edit sheets, server address, sign out |
+| **Profile** | Avatar, summary grid (stores/stacks/devices/readings), account details incl. location, store cards with nested stacks, **+Add store**, **+Add stack**, edit sheets, server address, sign out |
 
 ### Design system (single source: `src/theme.js`)
 

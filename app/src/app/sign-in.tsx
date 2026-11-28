@@ -31,6 +31,9 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [location, setLocation] = useState('');
+  const [stores, setStores] = useState('1');
+  const [stacks, setStacks] = useState('1');
   const [address, setAddress] = useState(server);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -48,6 +51,30 @@ export default function SignIn() {
       setError('Password must be at least 6 characters.');
       return;
     }
+
+    let storeTotal = 0;
+    let stackTotal = 0;
+    if (isRegister) {
+      if (!location.trim()) {
+        setError('Enter your location so the administrator knows where your stores are.');
+        return;
+      }
+      storeTotal = Number(stores);
+      stackTotal = Number(stacks);
+      if (!Number.isInteger(storeTotal) || storeTotal < 0 || storeTotal > 100) {
+        setError('Number of stores must be a whole number from 0 to 100.');
+        return;
+      }
+      if (!Number.isInteger(stackTotal) || stackTotal < 0 || stackTotal > 2000) {
+        setError('Number of stacks must be a whole number from 0 to 2000.');
+        return;
+      }
+      if (stackTotal > 0 && storeTotal === 0) {
+        setError('Add at least one store if you have stacks.');
+        return;
+      }
+    }
+
     setBusy(true);
     try {
       const result = isRegister
@@ -56,6 +83,9 @@ export default function SignIn() {
           password,
           full_name: fullName.trim() || null,
           phone: phone.trim() || null,
+          location: location.trim(),
+          stores: storeTotal,
+          stacks: stackTotal,
         })
         : await auth.login(address, { username: username.trim(), password });
       await signIn(result, address);
@@ -144,6 +174,38 @@ export default function SignIn() {
                 keyboardType="phone-pad"
                 autoCapitalize="none"
               />
+              <Field
+                label="Location *"
+                value={location}
+                onChangeText={setLocation}
+                placeholder="e.g. Lwanyonyi, Mukono"
+                autoCapitalize="words"
+                hint="Village, town or district - shown to the administrator."
+              />
+              <View style={s.countRow}>
+                <View style={s.countCol}>
+                  <Field
+                    label="Stores *"
+                    value={stores}
+                    onChangeText={setStores}
+                    placeholder="1"
+                    keyboardType="number-pad"
+                  />
+                </View>
+                <View style={s.countCol}>
+                  <Field
+                    label="Stacks *"
+                    value={stacks}
+                    onChangeText={setStacks}
+                    placeholder="1"
+                    keyboardType="number-pad"
+                  />
+                </View>
+              </View>
+              <Text style={s.countHint}>
+                We create these stores and stacks for you. You can rename them
+                or add more in Profile later.
+              </Text>
             </>
           ) : null}
 
@@ -236,6 +298,13 @@ const s = StyleSheet.create({
 
   link: { alignItems: 'center', marginTop: 14 },
   linkText: { ...FONT.small, color: COLORS.primary },
+
+  countRow: { flexDirection: 'row', gap: 12 },
+  countCol: { flex: 1 },
+  countHint: {
+    ...FONT.tiny, color: COLORS.textFaint,
+    marginTop: -4, marginBottom: 14, lineHeight: 16,
+  },
 
   serverBox: {
     marginTop: 20,

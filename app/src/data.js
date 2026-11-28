@@ -5,9 +5,13 @@
  * dashboard, the tab badge and the history screen all see the same
  * data, and the laptop is only asked for it once every few seconds.
  *
- * `tab` is the device the tab bar selected:
- *   'all'  the newest reading of every device
- *   a number the reading from that stack's own node
+ * `tab` is the stack the tab bar selected:
+ *   'all'  the newest reading overall
+ *   a number the newest reading from that stack
+ *
+ * The per-stack latest list is what makes the stack chips useful: the
+ * single /api/latest reading cannot answer "what is Stack A doing?" on
+ * its own.
  *
  * A 401 from any endpoint drops the session, so an expired token
  * returns the user to the sign-in screen instead of freezing.
@@ -24,7 +28,7 @@ const DataContext = createContext(null);
 
 const EMPTY = {
   latest: null,
-  latestByDevice: [],
+  latestByStack: [],
   alerts: [],
   fan: [],
   treat: [],
@@ -48,8 +52,9 @@ export function DataProvider({ children }) {
     if (!session) return;
     if (opts.manual) setRefreshing(true);
 
-    const [latest, alerts, fan, treat, stats, rules] = await Promise.all([
+    const [latest, latestStacks, alerts, fan, treat, stats, rules] = await Promise.all([
       guard(live.latest(server, session)),
+      guard(live.latestStacks(server, session)),
       guard(live.alerts(server, session, '?limit=60')),
       guard(live.fan(server, session)),
       guard(live.treat(server, session)),
@@ -57,7 +62,7 @@ export function DataProvider({ children }) {
       guard(live.rules(server, session)),
     ]);
 
-    const errors = [latest, alerts, fan, treat, stats, rules]
+    const errors = [latest, latestStacks, alerts, fan, treat, stats, rules]
       .filter(isError).map((r) => r.__error);
 
     if (errors.some((e) => e.status === 401)) {
@@ -70,8 +75,8 @@ export function DataProvider({ children }) {
 
     setData((prev) => ({
       latest: isError(latest) ? prev.latest : latest,
-      latestByDevice: isError(latest) || !latest ? prev.latestByDevice
-        : (Array.isArray(latest) ? latest : [latest]),
+      latestByStack: isError(latestStacks) || !latestStacks ? prev.latestByStack
+        : (Array.isArray(latestStacks) ? latestStacks : [latestStacks]),
       alerts: isError(alerts) ? prev.alerts : alerts,
       fan: isError(fan) ? prev.fan : fan,
       treat: isError(treat) ? prev.treat : treat,
@@ -87,10 +92,7 @@ export function DataProvider({ children }) {
   }, [session, server, expire]);
 
   useEffect(() => {
-    if (!session) {
-      setData(EMPTY);
-      return undefined;
-    }
+    if (!session) return undefined;
     let stopped = false;
     const tick = async () => { if (!stopped) await refresh(); };
     tick();
@@ -98,13 +100,16 @@ export function DataProvider({ children }) {
     return () => { stopped = true; clearInterval(id); };
   }, [session, refresh]);
 
-  const value = useMemo(() => ({
-    ...data,
-    tab,
-    setTab,
-    refreshing,
-    refresh: () => refresh({ manual: true }),
-  }), [data, tab, refreshing, refresh]);
+  const value = useMemo(() => {
+    const shown = session ? data : { ...EMPTY, loading: false };
+    return {
+      ...shown,
+      tab,
+      setTab,
+      refreshing,
+      refresh: () => refresh({ manual: true }),
+    };
+  }, [session, data, tab, refreshing, refresh]);
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
@@ -118,11 +123,13 @@ export function useLiveData() {
 
 /** The reading currently shown on the dashboard, honouring the tab. */
 export function useCurrentReading() {
-  const { latest, latestByDevice, tab } = useLiveData();
+  const { latest, latestByStack, tab } = useLiveData();
   if (tab === 'all') return latest;
-  const row = latestByDevice.find(
-    (r) => String(r.device_id) === String(tab) || String(r.stack_id) === String(tab));
-  return row || latest;
+  const row = latestByStack.find(
+    (r) => String(r.stack_id) === String(tab) || String(r.device_id) === String(tab));
+  /* No fallback to the global latest: a stack with no reading must
+     show "no data", not another stack's values. */
+  return row || null;
 }
 
 /* How many alerts are still waiting for a decision - drives the

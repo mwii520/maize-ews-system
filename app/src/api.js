@@ -78,6 +78,7 @@ export const auth = {
 
 export const live = {
   latest: (server, token) => api(server, '/api/latest', { token }),
+  latestStacks: (server, token) => api(server, '/api/latest/stacks', { token }),
   alerts: (server, token, query = '?limit=20') =>
     api(server, '/api/alerts' + query, { token }),
   fan: (server, token) => api(server, '/api/fan', { token }),
@@ -114,4 +115,13 @@ export const stores = {
     api(server, `/api/stacks/${id}`, { method: 'PUT', token, body }),
   removeStack: (server, token, id) =>
     api(server, `/api/stacks/${id}`, { method: 'DELETE', token }),
+};
+
+/* Administrator-only cross-client view. The admin does not need a
+   store of their own for this to work: it is built from the users,
+   stores and readings tables directly. */
+export const admin = {
+  clients: (server, token) => api(server, '/api/admin/clients', { token }),
+  client: (server, token, id) =>
+    api(server, `/api/admin/clients/${id}`, { token }),
 };

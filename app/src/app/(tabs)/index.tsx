@@ -23,7 +23,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useSession } from '../../ctx';
 import { useCurrentReading, useLiveData } from '../../data';
-import { stores as storesApi, live, history as historyApi } from '../../api';
+import { stores as storesApi, history as historyApi } from '../../api';
+import AdminDashboard from '../../components/AdminDashboard';
 import { DashboardHeader } from '../../components/Header';
 import { Sparkline } from '../../components/Sparkline';
 import {
@@ -35,6 +36,15 @@ import { COLORS, FONT, RADIUS, RISK, SHADOW } from '../../theme';
 const RULES_FALLBACK = { co2_warn: 1000, co2_high: 5000, temp_high: 30, rh_high: 70 };
 
 export default function Dashboard() {
+  const { user } = useSession();
+  /* The administrator has no stack to watch, so their landing screen
+     is the client-monitoring view. Managers keep the readings
+     dashboard below. */
+  if (user && user.role === 'ADMIN') return <AdminDashboard />;
+  return <StoreDashboard />;
+}
+
+function StoreDashboard() {
   const router = useRouter();
   const { user, session, server } = useSession();
   const data = useLiveData();
@@ -60,8 +70,8 @@ export default function Dashboard() {
     let alive = true;
     if (!session) return undefined;
     const query = data.tab === 'all'
-      ? '?limit=40'
-      : `?limit=40&device_id=${encodeURIComponent(data.tab)}`;
+      ? '?limit=40&active_only=1'
+      : `?limit=40&active_only=1&stack_id=${encodeURIComponent(data.tab)}`;
     historyApi.list(server, session, query)
       .then((r) => { if (alive) setTrend(r.rows.slice().reverse()); })
       .catch(() => { if (alive) setTrend([]); });
@@ -69,16 +79,23 @@ export default function Dashboard() {
   }, [session, server, data.tab, data.updatedAt]);
 
   const rules = { ...RULES_FALLBACK, ...(data.rules || {}) };
-  const risk = (reading && reading.risk_level) || 'NORMAL';
-  const tone = RISK[risk] || RISK.NORMAL;
+  const risk = (reading && reading.risk_level) || 'NO_DATA';
+  const tone = RISK[risk] || RISK.NO_DATA;
+
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const id = setInterval(tick, 15000);
+    return () => clearInterval(id);
+  }, []);
 
   const lastSeen = useMemo(() => {
     if (!data.updatedAt) return 'connecting…';
-    const secs = Math.round((Date.now() - new Date(data.updatedAt)) / 1000);
+    const secs = Math.round((now - new Date(data.updatedAt).getTime()) / 1000);
     if (secs < 8) return 'live';
     if (secs < 60) return `${secs}s ago`;
     return `${Math.round(secs / 60)}m ago`;
-  }, [data.updatedAt, data.loading]);
+  }, [data.updatedAt, now]);
 
   const fanOn = data.treat && data.treat.length
     ? false
@@ -155,6 +172,19 @@ export default function Dashboard() {
               </TouchableOpacity>
             ))}
           </ScrollView>
+        ) : null}
+
+        {data.tab !== 'all' && !reading ? (
+          <Card style={s.noReading}>
+            <Ionicons name="information-circle-outline" size={20} color={COLORS.warning} />
+            <Text style={s.noReadingText}>
+              No live reading from this stack yet. Each room has one SHT31 for
+              room temperature and humidity, but this prototype currently has
+              only one MQ-135 on Stack A plus one store-air reference MQ-135.
+              Only Stack A can show a stack gas reading until another MQ-135 is
+              fitted.
+            </Text>
+          </Card>
         ) : null}
 
         <View style={s.grid}>
@@ -236,7 +266,7 @@ export default function Dashboard() {
               </Text>
               <Text style={s.alertMeta}>
                 {a.device ? `${a.device} · ` : ''}
-                {timeAgo(a.created_at)}
+                {timeAgo(a.created_at, now)}
               </Text>
             </Card>
           ))
@@ -264,9 +294,9 @@ function mean(list) {
   return list.reduce((a, b) => a + b, 0) / list.length;
 }
 
-function timeAgo(iso) {
+function timeAgo(iso, now = Date.now()) {
   if (!iso) return '';
-  const secs = Math.round((Date.now() - new Date(iso)) / 1000);
+  const secs = Math.round((now - new Date(iso).getTime()) / 1000);
   if (secs < 60) return `${secs}s ago`;
   if (secs < 3600) return `${Math.round(secs / 60)}m ago`;
   if (secs < 86400) return `${Math.round(secs / 3600)}h ago`;
@@ -298,6 +328,12 @@ const s = StyleSheet.create({
   chipOn: { backgroundColor: COLORS.primary, borderColor: COLORS.primary },
   chipText: { ...FONT.small, color: COLORS.textSoft },
   chipTextOn: { color: COLORS.onDark, fontWeight: '700' },
+
+  noReading: {
+    flexDirection: 'row', alignItems: 'flex-start', gap: 10,
+    marginTop: 12,
+  },
+  noReadingText: { ...FONT.small, color: COLORS.textSoft, flex: 1, lineHeight: 18 },
 
   grid: {
     flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between',

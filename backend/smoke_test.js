@@ -54,6 +54,7 @@ async function main() {
 
   let token = null;
   let adminToken = null;
+  let clientToken = null;
 
   await check('health is up', async () => {
     const { status, data } = await req('GET', '/api/health');
@@ -110,6 +111,51 @@ async function main() {
     });
     expect(status === 403, `expected 403, got ${status}`);
     return '403';
+  });
+
+  await check('register a client with location, stores and stacks', async () => {
+    const body = {
+      username: 'smoke_client_v5', password: 'secret1',
+      full_name: 'Smoke Client', location: 'Test site',
+      stores: 2, stacks: 5,
+    };
+    let { status, data } = await req('POST', '/api/auth/register', { body });
+    if (status === 409) {
+      ({ status, data } = await req('POST', '/api/auth/login',
+        { body: { username: body.username, password: body.password } }));
+    }
+    expect(status === 201 || status === 200,
+      `status ${status}: ${JSON.stringify(data)}`);
+    expect(data.token, 'no token');
+    clientToken = data.token;
+
+    const p = await req('GET', '/api/profile', { token: clientToken });
+    expect(p.status === 200, `profile status ${p.status}`);
+    expect(p.data.user.location === 'Test site', 'location not stored');
+    expect(p.data.counts.stores === 2, `stores ${p.data.counts.stores}`);
+    expect(p.data.counts.stacks === 5, `stacks ${p.data.counts.stacks}`);
+    return '2 stores, 5 stacks, Test site';
+  });
+
+  await check('admin sees every client and their risk', async () => {
+    const { status, data } = await req('GET', '/api/admin/clients',
+      { token: adminToken });
+    expect(status === 200, `status ${status}: ${JSON.stringify(data)}`);
+    expect(Array.isArray(data.clients), 'clients missing');
+    const client = data.clients.find((c) => c.username === 'smoke_client_v5');
+    expect(client, 'new client not in the admin view');
+    expect(client.store_count === 2, `store_count ${client.store_count}`);
+    expect(client.stack_count === 5, `stack_count ${client.stack_count}`);
+    expect(client.location === 'Test site', 'location missing');
+    expect(typeof client.risk_level === 'string', 'risk level missing');
+    return `${data.totals.clients} clients, ${data.totals.stores} stores`;
+  });
+
+  await check('client monitoring is admin-only', async () => {
+    const { status } = await req('GET', '/api/admin/clients',
+      { token: clientToken });
+    expect(status === 403, `expected 403, got ${status}`);
+    return '403 for a store manager';
   });
 
   await check('profile returns counts', async () => {
@@ -222,6 +268,30 @@ async function main() {
     const { status } = await req('GET', '/api/latest');
     expect(status === 200, `status ${status}`);
     return 'ok';
+  });
+
+  await check('latest per stack returns a list', async () => {
+    const { status, data } = await req('GET', '/api/latest/stacks',
+      { token: adminToken });
+    expect(status === 200, `status ${status}`);
+    expect(Array.isArray(data), 'expected an array');
+    expect(data.every((r) => r.stack_id && r.co2_ppm != null),
+      'a row is missing its stack or gas value');
+    return `${data.length} stacks with readings`;
+  });
+
+  await check('history filters by stack', async () => {
+    const { data: latest } = await req('GET', '/api/latest/stacks',
+      { token: adminToken });
+    if (!latest.length) return 'no stack readings (skipped)';
+    const stackId = latest[0].stack_id;
+    const { status, data } = await req('GET',
+      `/api/history?limit=5&active_only=1&stack_id=${stackId}`,
+      { token: adminToken });
+    expect(status === 200, `status ${status}`);
+    expect(data.rows.every((r) => r.stack_id === stackId),
+      'history returned another stack');
+    return `stack ${stackId}: ${data.rows.length} rows`;
   });
 
   console.log(`\n${passed} passed, ${failures.length} failed`);
