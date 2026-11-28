@@ -23,7 +23,7 @@ export function Field({
   keyboardType = undefined,
   editable = true,
   hint = undefined,
-  ...rest,
+  ...rest
 }) {
   const [shown, setShown] = useState(false);
   const [focused, setFocused] = useState(false);
